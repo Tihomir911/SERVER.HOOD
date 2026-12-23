@@ -1,0 +1,6 @@
+{
+  "refresh_interval_ms": 1000,
+  "history_samples": 60,
+  "network_interface": "",
+  "storage_paths": ["/"]
+}
