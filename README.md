@@ -28,3 +28,88 @@ run alongside ordinary home-server workloads.
 > **Status:** early development. Features are added incrementally; items in
 > the goals list are planned capabilities, not claims that they are already
 > implemented.
+
+## Planned architecture
+
+The codebase is separated by responsibility:
+
+| Area | Responsibility |
+| --- | --- |
+| `core/` | Shared data models, monitor lifecycle and metric history |
+| `collectors/` | Linux system, network, storage and Docker metrics |
+| `services/` | Health probes for configured applications |
+| `agents/` | Analysis, watchdog decisions and operational reports |
+| `ui/` | Terminal layout, panels, theme and user interaction |
+| `tests/` | Tests for parsing, calculations and monitoring logic |
+| `config/` | Safe example configuration and local configuration templates |
+
+### Project layout
+
+```text
+SERVER.HOOD/
+├── CMakeLists.txt
+├── CMakePresets.json
+├── README.md
+├── .gitignore
+├── config/
+│   ├── server.example.json
+│   └── services.example.json
+├── include/serverhood/
+│   ├── core/
+│   ├── collectors/
+│   ├── services/
+│   ├── agents/
+│   └── ui/
+├── src/
+│   ├── core/
+│   ├── collectors/
+│   ├── services/
+│   ├── agents/
+│   ├── ui/
+│   └── main.cpp
+└── tests/
+```
+
+The layout is a target structure for incremental implementation. Empty
+directories may contain only a placeholder until their first module lands.
+
+## Privacy and local configuration
+
+This repository contains source code, documentation and neutral example
+configuration only.
+
+- Do not commit real IP or MAC addresses, hostnames, usernames, credentials,
+  tokens, private URLs, logs, database files or machine-specific inventories.
+- Keep real settings in local files that are excluded by `.gitignore`.
+- Use the `.example.json` files as templates and replace example values on
+  the target machine.
+- Review staged changes before every commit, especially configuration and
+  diagnostic output.
+
+SERVER.HOOD is intended to run locally on the machine being monitored. Any
+future remote integrations must be opt-in and documented separately.
+
+## Planned dashboard sections
+
+- **Overview** — live system health and compact metric graphs.
+- **Services** — configured service probes and response status.
+- **Docker** — daemon and container overview.
+- **Storage** — mounted filesystems and capacity.
+- **Network** — interfaces, addresses and traffic counters.
+- **Agents** — analysis and watchdog state.
+- **Logs** — recent events with access to more detailed local logs.
+
+These sections describe the intended interface; they become active as their
+collectors and probes are implemented.
+
+## Build direction
+
+The application is written in C++20 and uses CMake. The terminal interface is
+planned around FTXUI. Build instructions will be finalized alongside the
+initial buildable project skeleton.
+
+## Safety model
+
+Monitoring must not silently become system administration. The first
+iterations are read-only. Restarting services, changing network settings or
+editing configuration must require an explicit policy and user approval.
