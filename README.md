@@ -106,9 +106,17 @@ collectors and probes are implemented.
 
 ## Build direction
 
-The application is written in C++20 and uses CMake. The terminal interface is
-planned around FTXUI. Build instructions will be finalized alongside the
-initial buildable project skeleton.
+The application is written in C++20 and uses CMake, FTXUI and libcurl. A Debug
+build and test preset is available on Linux:
+
+```bash
+cmake --preset debug
+cmake --build --preset debug --parallel
+ctest --preset debug
+```
+
+The GitHub Actions workflow runs the same configure, build and test stages on
+Ubuntu 24.04 for pushes and pull requests targeting main.
 
 ## Safety model
 
