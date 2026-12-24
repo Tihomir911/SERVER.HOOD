@@ -21,7 +21,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes             cmake             ninja-build             g++             libcurl4-openssl-dev
+          sudo apt-get install --yes cmake ninja-build g++ libcurl4-openssl-dev
 
       - name: Configure
         run: cmake --preset debug
