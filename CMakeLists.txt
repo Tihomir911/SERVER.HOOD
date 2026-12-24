@@ -34,6 +34,7 @@ find_package(Threads REQUIRED)
 # when their implementation files are introduced.
 add_executable(server-hood
     src/main.cpp
+    src/collectors/system_collector.cpp
 )
 
 target_include_directories(server-hood
