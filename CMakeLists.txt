@@ -6,6 +6,8 @@ project(SERVER.HOOD
     LANGUAGES CXX
 )
 
+include(CTest)
+
 # Use a strict, portable C++20 configuration.
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -59,3 +61,28 @@ target_compile_options(server-hood PRIVATE
 )
 
 install(TARGETS server-hood RUNTIME DESTINATION bin)
+
+if(BUILD_TESTING)
+    add_executable(system-health-agent-test
+        tests/system_health_agent_test.cpp
+        src/agents/system_health_agent.cpp
+    )
+
+    target_include_directories(system-health-agent-test
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+
+    target_compile_options(system-health-agent-test PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wconversion
+        -Wshadow
+    )
+
+    add_test(
+        NAME system-health-agent
+        COMMAND system-health-agent-test
+    )
+endif()
