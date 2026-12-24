@@ -35,6 +35,7 @@ find_package(Threads REQUIRED)
 add_executable(server-hood
     src/main.cpp
     src/collectors/system_collector.cpp
+    src/agents/system_health_agent.cpp
 )
 
 target_include_directories(server-hood
