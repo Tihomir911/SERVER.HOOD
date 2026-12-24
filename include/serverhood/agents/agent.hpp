@@ -1,6 +1,7 @@
 #pragma once
 
 #include "serverhood/collectors/system_collector.hpp"
+#include "serverhood/services/service_probe.hpp"
 
 #include <chrono>
 #include <string>
@@ -28,6 +29,7 @@ struct AgentContext {
     std::chrono::system_clock::time_point observed_at{
         std::chrono::system_clock::now()};
     collectors::SystemSnapshot system;
+    std::vector<services::ServiceProbeResult> service_probes;
 };
 
 class Agent {
