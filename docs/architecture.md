@@ -40,10 +40,17 @@ printing directly to the terminal.
 
 ### Service probes
 
-A service probe checks one configured endpoint and returns a structured
-result: availability, response time, status code when applicable, and an
-error description. NetAlertX, Jellyfin and other applications remain external
-services; SERVER.HOOD observes them through their supported interfaces.
+The HTTP service probe checks one configured HTTP or HTTPS endpoint and
+returns reachability, health status, response time, HTTP status and an error
+description. Requests have a finite timeout and do not follow redirects.
+NetAlertX, Jellyfin and other applications remain external services;
+SERVER.HOOD observes them through their supported interfaces.
+
+### Agent coordinator
+
+The coordinator owns no agents; it stores non-owning references, so registered
+agents must outlive it. It runs each agent against the same observation context
+and combines their findings for the dashboard.
 
 ### Agents
 
@@ -52,7 +59,8 @@ severity, a short explanation and (when useful) a recommendation.
 
 Initial agents are deterministic and locally testable:
 - System health agent: CPU and memory pressure.
-- Service health agent: configured endpoint availability.
+- Service health agent: configured endpoint availability, HTTP status and
+  slow responses.
 - Network agent: interface state and address/configuration changes.
 
 An agent does not execute shell commands or change host configuration.
