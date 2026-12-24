@@ -1,0 +1,103 @@
+# SERVER.HOOD Architecture
+
+## Design goals
+
+SERVER.HOOD is a local-first monitoring application. Its first responsibility is
+to observe and explain the state of a Linux host. It must not silently turn
+monitoring into remote administration.
+
+The architecture uses small components with explicit responsibilities:
+
+    Linux host / local APIs
+             |
+             v
+    Collectors -----> Service probes
+         |                  |
+         +--------+---------+
+                  v
+          Observation model
+                  |
+                  v
+           Agent coordinator
+          /       |        \
+      system   service    network
+      health   health     analysis
+          \       |        /
+                  v
+              Event stream
+                  |
+          +-------+--------+
+          |                |
+        TUI view       Local history
+
+## Components
+
+### Collectors
+
+Collectors read operating-system metrics such as CPU, memory, storage and
+network counters. They should be read-only and return typed data rather than
+printing directly to the terminal.
+
+### Service probes
+
+A service probe checks one configured endpoint and returns a structured
+result: availability, response time, status code when applicable, and an
+error description. NetAlertX, Jellyfin and other applications remain external
+services; SERVER.HOOD observes them through their supported interfaces.
+
+### Agents
+
+Agents consume observations and produce findings. A finding contains a
+severity, a short explanation and (when useful) a recommendation.
+
+Initial agents are deterministic and locally testable:
+- System health agent: CPU and memory pressure.
+- Service health agent: configured endpoint availability.
+- Network agent: interface state and address/configuration changes.
+
+An agent does not execute shell commands or change host configuration.
+
+### AI analysis providers
+
+An optional AI provider may later summarize findings, correlate events or
+explain likely causes. It will sit behind a narrow provider interface and
+receive only the minimum observation data needed for a request.
+
+AI output is advisory. It cannot directly execute tools, run arbitrary
+commands, restart services, edit configuration or change network settings.
+Provider selection, model endpoint and data sharing must be explicit local
+configuration. The application must remain useful when no model is installed
+or reachable.
+
+### Watchdogs and recovery
+
+Watchdogs are a separate layer from analysis agents. The first implementation
+will report conditions and propose recovery steps only. Any future recovery
+executor must require an explicit policy, a visible action record and user
+approval. Restart loops and repeated destructive actions must be prevented.
+
+### Dashboard
+
+The TUI is a presentation layer. It displays the large SERVER ASCII header
+with SERVER INFRASTRUCTURE AUDIT directly beneath it, followed by system
+and service information. Collectors and agents must not depend on UI code.
+
+## Data flow
+
+1. Collectors and probes gather a snapshot.
+2. The coordinator builds an observation context.
+3. Agents analyze that context and return findings.
+4. Findings are presented in the dashboard and may be retained in local
+   in-memory history.
+5. Optional AI analysis can summarize selected findings without becoming an
+   authority for system actions.
+
+## Privacy and failure behavior
+
+- Real hostnames, addresses, tokens, service URLs and inventories stay in
+  ignored local configuration files.
+- Example configuration contains neutral placeholders only.
+- Network/model integrations are opt-in.
+- A failed collector or unavailable model must be represented as a status or
+  error, not as fabricated healthy data.
+- The monitoring path is read-only by default.
