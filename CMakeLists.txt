@@ -38,6 +38,7 @@ add_executable(server-hood
     src/main.cpp
     src/collectors/system_collector.cpp
     src/agents/system_health_agent.cpp
+    src/agents/service_health_agent.cpp
     src/agents/agent_coordinator.cpp
     src/services/service_probe.cpp
 )
@@ -109,5 +110,28 @@ if(BUILD_TESTING)
     add_test(
         NAME agent-coordinator
         COMMAND agent-coordinator-test
+    )
+
+    add_executable(service-health-agent-test
+        tests/service_health_agent_test.cpp
+        src/agents/service_health_agent.cpp
+    )
+
+    target_include_directories(service-health-agent-test
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+
+    target_compile_options(service-health-agent-test PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wconversion
+        -Wshadow
+    )
+
+    add_test(
+        NAME service-health-agent
+        COMMAND service-health-agent-test
     )
 endif()
