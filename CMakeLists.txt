@@ -134,4 +134,32 @@ if(BUILD_TESTING)
         NAME service-health-agent
         COMMAND service-health-agent-test
     )
+
+    add_executable(service-probe-test
+        tests/service_probe_test.cpp
+        src/services/service_probe.cpp
+    )
+
+    target_include_directories(service-probe-test
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+
+    target_link_libraries(service-probe-test
+        PRIVATE
+            CURL::libcurl
+    )
+
+    target_compile_options(service-probe-test PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wconversion
+        -Wshadow
+    )
+
+    add_test(
+        NAME service-probe
+        COMMAND service-probe-test
+    )
 endif()
