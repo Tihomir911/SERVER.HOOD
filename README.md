@@ -70,8 +70,10 @@ SERVER.HOOD/
 └── tests/
 ```
 
-The layout is a target structure for incremental implementation. Empty
-directories may contain only a placeholder until their first module lands.
+The layout is a target structure for incremental implementation. The first
+system collector and read-only system health agent are now present. See
+[docs/architecture.md](docs/architecture.md) for the component boundaries and
+planned AI-provider safety model.
 
 ## Privacy and local configuration
 
