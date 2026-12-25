@@ -12,6 +12,15 @@ The project is designed for a private home-lab or a single server. It is not a
 hosted monitoring service, does not require a public account, and is not
 intended to publish infrastructure details to the internet.
 
+## Collectors
+
+The Linux collectors provide CPU/memory, filesystem capacity, network byte
+counters, and an optional read-only Docker daemon ping. Storage paths and network
+interface selection are supplied by local configuration; Docker access uses a
+Unix socket and is never enabled by an automatic recovery action.
+
+See [collector behavior and privacy boundaries](docs/collectors.md) for details.
+
 ## Goals
 
 - Show real system metrics: CPU, memory, load, storage and network activity.
