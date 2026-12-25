@@ -37,6 +37,9 @@ find_package(Threads REQUIRED)
 add_executable(server-hood
     src/main.cpp
     src/collectors/system_collector.cpp
+    src/collectors/storage_collector.cpp
+    src/collectors/network_collector.cpp
+    src/collectors/docker_collector.cpp
     src/agents/system_health_agent.cpp
     src/agents/service_health_agent.cpp
     src/agents/agent_coordinator.cpp
@@ -162,4 +165,41 @@ if(BUILD_TESTING)
         NAME service-probe
         COMMAND service-probe-test
     )
+
+    add_executable(storage-collector-test
+        tests/storage_collector_test.cpp
+        src/collectors/storage_collector.cpp
+    )
+    target_include_directories(storage-collector-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_compile_options(storage-collector-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME storage-collector COMMAND storage-collector-test)
+
+    add_executable(network-collector-test
+        tests/network_collector_test.cpp
+        src/collectors/network_collector.cpp
+    )
+    target_include_directories(network-collector-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_compile_options(network-collector-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME network-collector COMMAND network-collector-test)
+
+    add_executable(docker-collector-test
+        tests/docker_collector_test.cpp
+        src/collectors/docker_collector.cpp
+    )
+    target_include_directories(docker-collector-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_link_libraries(docker-collector-test PRIVATE CURL::libcurl)
+    target_compile_options(docker-collector-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME docker-collector COMMAND docker-collector-test)
 endif()
