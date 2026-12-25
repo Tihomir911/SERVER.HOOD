@@ -1,0 +1,83 @@
+#include "serverhood/collectors/network_collector.hpp"
+
+#include <fstream>
+#include <sstream>
+
+namespace serverhood::collectors {
+
+NetworkSnapshot LinuxNetworkCollector::collect(std::string_view interface) {
+    NetworkSnapshot snapshot;
+    std::ifstream input{"/proc/net/dev"};
+    if (!input) {
+        snapshot.errors.emplace_back("Unable to read /proc/net/dev");
+        return snapshot;
+    }
+
+    std::string line;
+    std::getline(input, line);
+    std::getline(input, line);
+
+    const auto now = std::chrono::steady_clock::now();
+    while (std::getline(input, line)) {
+        const auto separator = line.find(':');
+        if (separator == std::string::npos) {
+            continue;
+        }
+
+        auto name = line.substr(0, separator);
+        const auto first = name.find_first_not_of(" \t");
+        const auto last = name.find_last_not_of(" \t");
+        if (first == std::string::npos) {
+            continue;
+        }
+        name = name.substr(first, last - first + 1);
+
+        if (!interface.empty() && name != interface) {
+            continue;
+        }
+
+        std::istringstream counters{line.substr(separator + 1)};
+        std::uint64_t received = 0;
+        std::uint64_t ignored = 0;
+        std::uint64_t transmitted = 0;
+        if (!(counters >> received >> ignored >> ignored >> ignored
+                       >> ignored >> ignored >> ignored >> ignored
+                       >> transmitted)) {
+            snapshot.errors.emplace_back("Unable to parse counters for interface: " + name);
+            continue;
+        }
+
+        NetworkInterfaceMetrics metrics;
+        metrics.name = name;
+        metrics.received_bytes = received;
+        metrics.transmitted_bytes = transmitted;
+
+        const auto previous = previous_samples_.find(name);
+        if (previous != previous_samples_.end() &&
+            received >= previous->second.received_bytes &&
+            transmitted >= previous->second.transmitted_bytes) {
+            const auto elapsed = std::chrono::duration<double>(
+                now - previous->second.sampled_at).count();
+            if (elapsed > 0.0) {
+                metrics.receive_bytes_per_second =
+                    static_cast<double>(received - previous->second.received_bytes) /
+                    elapsed;
+                metrics.transmit_bytes_per_second =
+                    static_cast<double>(transmitted - previous->second.transmitted_bytes) /
+                    elapsed;
+            }
+        }
+
+        previous_samples_[name] = PreviousSample{received, transmitted, now};
+        snapshot.interfaces.push_back(std::move(metrics));
+    }
+
+    if (!interface.empty() && snapshot.interfaces.empty()) {
+        snapshot.errors.emplace_back(
+            "Network interface was not found: " + std::string{interface});
+    }
+
+    return snapshot;
+}
+
+}  // namespace serverhood::collectors
