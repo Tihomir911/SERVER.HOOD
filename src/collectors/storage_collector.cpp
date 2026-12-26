@@ -15,7 +15,7 @@ std::uint64_t multiply_saturated(std::uint64_t lhs, std::uint64_t rhs) {
     return lhs * rhs;
 }
 
-}  // namespace
+}
 
 StorageSnapshot LinuxStorageCollector::collect(
     const std::vector<std::string>& paths) const {
@@ -58,4 +58,4 @@ StorageSnapshot LinuxStorageCollector::collect(
     return snapshot;
 }
 
-}  // namespace serverhood::collectors
+}
