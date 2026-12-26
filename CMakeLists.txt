@@ -37,6 +37,12 @@ find_package(Threads REQUIRED)
 add_executable(server-hood
     src/main.cpp
     src/collectors/system_collector.cpp
+    src/core/monitoring_config.cpp
+    src/core/monitoring_snapshot.cpp
+    src/core/monitoring_engine.cpp
+    src/core/metrics_history.cpp
+    src/agents/storage_health_agent.cpp
+    src/agents/docker_health_agent.cpp
     src/collectors/storage_collector.cpp
     src/collectors/network_collector.cpp
     src/collectors/docker_collector.cpp
@@ -202,4 +208,30 @@ if(BUILD_TESTING)
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
     add_test(NAME docker-collector COMMAND docker-collector-test)
+
+    add_executable(metrics-history-test tests/metrics_history_test.cpp
+        src/core/metrics_history.cpp)
+    target_include_directories(metrics-history-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_options(metrics-history-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    add_test(NAME metrics-history COMMAND metrics-history-test)
+
+    add_executable(storage-health-agent-test
+        tests/storage_health_agent_test.cpp
+        src/agents/storage_health_agent.cpp)
+    target_include_directories(storage-health-agent-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_options(storage-health-agent-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    add_test(NAME storage-health-agent COMMAND storage-health-agent-test)
+
+    add_executable(docker-health-agent-test
+        tests/docker_health_agent_test.cpp
+        src/agents/docker_health_agent.cpp)
+    target_include_directories(docker-health-agent-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_options(docker-health-agent-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    add_test(NAME docker-health-agent COMMAND docker-health-agent-test)
 endif()
