@@ -21,11 +21,9 @@ struct StorageSnapshot {
 
 class LinuxStorageCollector {
 public:
-    // Collects filesystem capacity for the supplied mount paths.
-    // Invalid or inaccessible paths are reported in errors and do not
-    // prevent metrics for other paths from being returned.
+
     [[nodiscard]] StorageSnapshot collect(
         const std::vector<std::string>& paths) const;
 };
 
-}  // namespace serverhood::collectors
+}
