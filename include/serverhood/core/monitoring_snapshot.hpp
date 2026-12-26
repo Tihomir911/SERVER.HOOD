@@ -6,6 +6,8 @@
 #include "serverhood/collectors/storage_collector.hpp"
 
 #include <chrono>
+#include <cstddef>
+#include <string>
 #include <vector>
 
 namespace serverhood::core {
