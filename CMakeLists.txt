@@ -8,12 +8,10 @@ project(SERVER.HOOD
 
 include(CTest)
 
-# Use a strict, portable C++20 configuration.
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Keep third-party project options focused on the libraries we use.
 include(FetchContent)
 
 set(FTXUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -28,12 +26,9 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(ftxui)
 
-# System libraries used by service probes and background monitoring.
 find_package(CURL REQUIRED)
 find_package(Threads REQUIRED)
 
-# Keep the executable source list explicit. New modules are added here
-# when their implementation files are introduced.
 add_executable(server-hood
     src/main.cpp
     src/collectors/system_collector.cpp
