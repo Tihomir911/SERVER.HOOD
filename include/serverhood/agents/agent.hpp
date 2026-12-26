@@ -41,4 +41,4 @@ public:
         const AgentContext& context) const = 0;
 };
 
-}  // namespace serverhood::agents
+}
