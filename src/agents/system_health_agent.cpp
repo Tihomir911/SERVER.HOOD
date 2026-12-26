@@ -56,7 +56,7 @@ void append_metric_finding(std::vector<AgentFinding>& findings,
     });
 }
 
-}  // namespace
+}
 
 SystemHealthAgent::SystemHealthAgent(
     SystemHealthThresholds thresholds) noexcept
@@ -95,4 +95,4 @@ std::vector<AgentFinding> SystemHealthAgent::analyze(
     return findings;
 }
 
-}  // namespace serverhood::agents
+}
