@@ -8,7 +8,7 @@ namespace serverhood::agents {
 
 class AgentCoordinator {
 public:
-    // Agents are owned by the caller and must outlive the coordinator.
+
     void add_agent(const Agent& agent);
 
     [[nodiscard]] std::vector<AgentFinding> analyze(
@@ -20,4 +20,4 @@ private:
     std::vector<const Agent*> agents_;
 };
 
-}  // namespace serverhood::agents
+}
