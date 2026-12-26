@@ -71,4 +71,4 @@ std::vector<AgentFinding> ServiceHealthAgent::analyze(
     return findings;
 }
 
-}  // namespace serverhood::agents
+}
