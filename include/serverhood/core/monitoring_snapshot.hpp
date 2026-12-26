@@ -20,6 +20,7 @@ struct MonitoringSnapshot {
     bool docker_monitoring_enabled{false};
     std::vector<services::ServiceProbeResult> services;
     std::vector<agents::AgentFinding> findings;
+    std::vector<std::string> collection_errors;
 };
 
 struct FindingCounts {
