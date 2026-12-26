@@ -27,4 +27,4 @@ public:
         const ServiceEndpoint& endpoint) const;
 };
 
-}  // namespace serverhood::services
+}
