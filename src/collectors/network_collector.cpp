@@ -81,4 +81,4 @@ NetworkSnapshot LinuxNetworkCollector::collect(std::string_view interface) {
     return snapshot;
 }
 
-}  // namespace serverhood::collectors
+}
