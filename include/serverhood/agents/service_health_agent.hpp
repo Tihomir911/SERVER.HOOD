@@ -23,4 +23,4 @@ private:
     ServiceHealthThresholds thresholds_;
 };
 
-}  // namespace serverhood::agents
+}
