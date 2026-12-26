@@ -37,7 +37,6 @@ bool read_cpu_counters(std::uint64_t& total, std::uint64_t& idle) {
         return false;
     }
 
-    // Linux may omit trailing counters on some systems.
     input >> iowait >> irq >> softirq >> steal;
 
     total = user + nice + system + idle_time + iowait +
@@ -77,7 +76,6 @@ bool read_memory_metrics(MemoryMetrics& metrics) {
         return false;
     }
 
-    // Restart from the beginning because the helper consumes the stream.
     meminfo.clear();
     meminfo.seekg(0);
     if (!read_memory_value(meminfo, "MemAvailable:",
@@ -98,7 +96,7 @@ bool read_memory_metrics(MemoryMetrics& metrics) {
     return true;
 }
 
-}  // namespace
+}
 
 std::optional<SystemSnapshot> LinuxSystemCollector::collect(
     std::string* error) {
@@ -148,4 +146,4 @@ std::optional<SystemSnapshot> LinuxSystemCollector::collect(
     return snapshot;
 }
 
-}  // namespace serverhood::collectors
+}
