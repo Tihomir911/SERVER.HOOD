@@ -13,11 +13,10 @@ struct DockerDaemonMetrics {
 
 class DockerCollector {
 public:
-    // Performs a read-only GET /_ping through the Docker Unix socket.
-    // No containers are started, stopped, or modified.
+
     [[nodiscard]] DockerDaemonMetrics probe(
         const std::string& socket_path = "/var/run/docker.sock",
         std::chrono::milliseconds timeout = std::chrono::milliseconds{1000}) const;
 };
 
-}  // namespace serverhood::collectors
+}
