@@ -25,7 +25,7 @@ struct NetworkSnapshot {
 
 class LinuxNetworkCollector {
 public:
-    // An empty interface name collects every interface in /proc/net/dev.
+
     [[nodiscard]] NetworkSnapshot collect(std::string_view interface = {});
 
 private:
@@ -38,4 +38,4 @@ private:
     std::map<std::string, PreviousSample> previous_samples_;
 };
 
-}  // namespace serverhood::collectors
+}
