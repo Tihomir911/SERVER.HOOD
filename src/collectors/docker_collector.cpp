@@ -27,7 +27,7 @@ bool initialize_curl() {
     return result == CURLE_OK;
 }
 
-}  // namespace
+}
 
 DockerDaemonMetrics DockerCollector::probe(
     const std::string& socket_path, std::chrono::milliseconds timeout) const {
@@ -78,4 +78,4 @@ DockerDaemonMetrics DockerCollector::probe(
     return metrics;
 }
 
-}  // namespace serverhood::collectors
+}
