@@ -32,7 +32,7 @@ private:
     std::string finding_id_;
 };
 
-}  // namespace
+}
 
 int main() {
     using namespace serverhood::agents;
