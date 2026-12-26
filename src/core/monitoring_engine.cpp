@@ -1,0 +1,45 @@
+#include "serverhood/core/monitoring_engine.hpp"
+
+#include <utility>
+
+namespace serverhood::core {
+
+void MonitoringEngine::add_agent(const agents::Agent& agent) {
+    agent_coordinator_.add_agent(agent);
+}
+
+MonitoringSnapshot MonitoringEngine::collect(const MonitoringConfig& config) {
+    MonitoringSnapshot snapshot;
+    snapshot.observed_at = std::chrono::system_clock::now();
+
+    std::string system_error;
+    const auto system = system_collector_.collect(&system_error);
+    if (system.has_value()) {
+        snapshot.system = *system;
+    } else {
+        snapshot.storage.errors.emplace_back(
+            "System metrics unavailable: " + system_error);
+    }
+
+    snapshot.storage = storage_collector_.collect(config.storage_paths);
+    snapshot.network = network_collector_.collect(config.network_interface);
+
+    snapshot.docker_monitoring_enabled = config.docker_enabled;
+    if (config.docker_enabled) {
+        snapshot.docker = docker_collector_.probe(config.docker_socket);
+    }
+
+    for (const auto& endpoint : config.services) {
+        snapshot.services.push_back(service_probe_.probe(endpoint));
+    }
+
+    agents::AgentContext context;
+    context.observed_at = snapshot.observed_at;
+    context.system = snapshot.system;
+    context.service_probes = snapshot.services;
+    snapshot.findings = agent_coordinator_.analyze(context);
+
+    return snapshot;
+}
+
+}  // namespace serverhood::core
