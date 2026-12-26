@@ -17,7 +17,7 @@ MonitoringSnapshot MonitoringEngine::collect(const MonitoringConfig& config) {
     if (system.has_value()) {
         snapshot.system = *system;
     } else {
-        snapshot.storage.errors.emplace_back(
+        snapshot.collection_errors.emplace_back(
             "System metrics unavailable: " + system_error);
     }
 
