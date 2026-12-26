@@ -37,4 +37,4 @@ std::size_t AgentCoordinator::agent_count() const noexcept {
     return agents_.size();
 }
 
-}  // namespace serverhood::agents
+}
