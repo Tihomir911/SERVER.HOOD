@@ -7,7 +7,7 @@
 namespace serverhood::collectors {
 
 struct CpuMetrics {
-    // The first sample initializes the CPU counters, so usage is unavailable.
+
     std::optional<double> usage_percent;
 };
 
@@ -25,8 +25,7 @@ struct SystemSnapshot {
 
 class LinuxSystemCollector {
 public:
-    // Returns a snapshot or std::nullopt when the required procfs data
-    // cannot be read or parsed. The optional error string receives details.
+
     [[nodiscard]] std::optional<SystemSnapshot> collect(
         std::string* error = nullptr);
 
@@ -36,4 +35,4 @@ private:
     bool has_previous_cpu_sample_{false};
 };
 
-}  // namespace serverhood::collectors
+}
