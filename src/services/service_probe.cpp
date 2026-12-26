@@ -17,12 +17,12 @@ size_t discard_response(char* data, size_t size, size_t count,
 }
 
 bool initialize_curl() {
-    // Function-local static initialization is thread-safe in C++11 and later.
+
     static const CURLcode result = curl_global_init(CURL_GLOBAL_DEFAULT);
     return result == CURLE_OK;
 }
 
-}  // namespace
+}
 
 ServiceProbeResult HttpServiceProbe::probe(
     const ServiceEndpoint& endpoint) const {
@@ -86,4 +86,4 @@ ServiceProbeResult HttpServiceProbe::probe(
     return result;
 }
 
-}  // namespace serverhood::services
+}
