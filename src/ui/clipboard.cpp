@@ -60,7 +60,9 @@ std::string make_cd_command(const std::string& path) {
 std::string make_ssh_command(
     const std::string& username,
     const std::string& address) {
-    return "ssh " + shell_quote(username + "@" + address);
+    const auto target = address.find(':') != std::string::npos
+        ? "[" + address + "]" : address;
+    return "ssh " + shell_quote(username + "@" + target);
 }
 
 bool copy_to_terminal_clipboard(const std::string& value) {
