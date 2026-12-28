@@ -17,6 +17,10 @@ struct MonitoringConfig {
     std::string network_interface;
     bool docker_enabled{false};
     std::string docker_socket{"/var/run/docker.sock"};
+    bool ai_enabled{false};
+    std::string ai_endpoint{"http://127.0.0.1:11434"};
+    std::string ai_model;
+    std::chrono::milliseconds ai_timeout{10000};
     std::vector<services::ServiceEndpoint> services;
 };
 
