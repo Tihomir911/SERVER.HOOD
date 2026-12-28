@@ -112,11 +112,8 @@ ftxui::Element render_dashboard(
             content = render_docker_panel(snapshot);
             break;
         case DashboardPage::agents:
-            content = vbox({
-                render_findings_panel(snapshot),
-                render_watchdog_panel(watchdog_proposals),
-                render_ai_summary_panel(ai_summary, ai_enabled),
-            });
+            content = render_agents_panel(
+                snapshot, watchdog_proposals, ai_summary, ai_enabled);
             break;
         case DashboardPage::events:
             content = render_events_panel(event_log);
