@@ -108,31 +108,47 @@ ftxui::Element render_storage_panel(
 
     rows.push_back(text("MOUNT POINTS  |  [J/K] SELECT  [C] COPY CD COMMAND") |
                    color(muted_color()));
-    if (snapshot.storage.mounts.empty()) {
+    const auto total = snapshot.storage.mounts.size();
+    if (total == 0) {
         rows.push_back(text("No mounted filesystems available") |
                        color(muted_color()));
     }
 
-    for (std::size_t index = 0; index < snapshot.storage.mounts.size(); ++index) {
-        const auto& mount = snapshot.storage.mounts[index];
-        const bool selected = index == selected_mount;
-        const auto prefix = selected ? "> " : "  ";
-        rows.push_back(text(prefix + mount.path + "  " +
-                            format_percent(mount.usage_percent)) |
-                       color(selected ? accent_color() : text_color()) |
-                       (selected ? bold : nothing));
-        rows.push_back(text("   " + mount.source + "  [" +
-                            mount.filesystem + "]  " +
-                            format_bytes(mount.available_bytes) + " free / " +
-                            format_bytes(mount.total_bytes)) |
-                       color(muted_color()));
-        rows.push_back(text("   " + make_meter(mount.usage_percent, 22)) |
-                       color(mount.usage_percent >= 90.0
-                                 ? critical_color()
-                                 : text_color()));
-        if (selected) {
-            rows.push_back(text("   COPY: " + make_cd_command(mount.path)) |
-                           color(success_color()));
+    if (total > 0) {
+        const auto selected = std::min(selected_mount, total - 1);
+        const auto start = selected > 3 ? selected - 3 : 0;
+        const auto end = std::min(total, start + 8);
+        rows.push_back(text("MOUNT " + std::to_string(selected + 1) +
+                            " / " + std::to_string(total)) |
+                       color(accent_color()));
+
+        for (std::size_t index = start; index < end; ++index) {
+            const auto& mount = snapshot.storage.mounts[index];
+            const bool is_selected = index == selected;
+            auto path_line = text(std::string(is_selected ? "> " : "  ") +
+                                  mount.path + "  " +
+                                  format_percent(mount.usage_percent));
+            path_line = is_selected
+                ? path_line | color(accent_color()) | bold
+                : path_line | color(text_color());
+            rows.push_back(path_line);
+            rows.push_back(text("   " + mount.source + "  [" +
+                                mount.filesystem + "]  " +
+                                format_bytes(mount.available_bytes) + " free / " +
+                                format_bytes(mount.total_bytes)) |
+                           color(muted_color()));
+            rows.push_back(text("   " + make_meter(mount.usage_percent, 22)) |
+                           color(mount.usage_percent >= 90.0
+                                     ? critical_color()
+                                     : text_color()));
+            if (is_selected) {
+                rows.push_back(text("   COPY: " + make_cd_command(mount.path)) |
+                               color(success_color()));
+            }
+        }
+        if (end < total) {
+            rows.push_back(text("... use J/K to view more mount points") |
+                           color(muted_color()));
         }
     }
 
@@ -150,20 +166,22 @@ ftxui::Element render_network_panel(
 
     rows.push_back(text("LOCAL ADDRESSES  |  [J/K] SELECT  [C] COPY SSH COMMAND") |
                    color(muted_color()));
-    if (snapshot.network.addresses.empty()) {
+    const auto total = snapshot.network.addresses.size();
+    if (total == 0) {
         rows.push_back(text("No active local IP addresses detected") |
                        color(warning_color()));
     }
 
-    for (std::size_t index = 0;
-         index < snapshot.network.addresses.size(); ++index) {
+    for (std::size_t index = 0; index < total; ++index) {
         const auto& address = snapshot.network.addresses[index];
         const bool selected = index == selected_address;
-        rows.push_back(text(std::string(selected ? "> " : "  ") +
-                            address.interface + "  " + address.family +
-                            "  " + address.address) |
-                       color(selected ? accent_color() : text_color()) |
-                       (selected ? bold : nothing));
+        auto address_line = text(std::string(selected ? "> " : "  ") +
+                                 address.interface + "  " + address.family +
+                                 "  " + address.address);
+        address_line = selected
+            ? address_line | color(accent_color()) | bold
+            : address_line | color(text_color());
+        rows.push_back(address_line);
         if (selected) {
             rows.push_back(text("   COPY: " + make_ssh_command(
                 snapshot.host.username, address.address)) |
@@ -305,7 +323,8 @@ ftxui::Element render_errors_panel(
 }
 
 ftxui::Element render_history_panel(
-    const core::MetricsHistory& history) {
+    const core::MetricsHistory& history,
+    const core::MonitoringSnapshot& snapshot) {
     using namespace ftxui;
     Elements rows;
     const auto cpu = history.samples("cpu");
@@ -318,19 +337,20 @@ ftxui::Element render_history_panel(
                         (memory.empty() ? "" : "  " +
                             format_percent(memory.back().value))));
 
-    for (const auto& metric : {
-             std::string{"network-rx:"}, std::string{"network-tx:"}}) {
-        std::size_t shown = 0;
-        for (const auto& name : {std::string{"eth0"}, std::string{"enp3s0"},
-                                 std::string{"enp5s1"}, std::string{"wlan0"},
-                                 std::string{"wlp3s0"}}) {
-            const auto samples = history.samples(metric + name);
-            if (!samples.empty() && shown < 3) {
-                rows.push_back(text(metric + name + "  " +
-                                    make_sparkline(samples)));
-                ++shown;
-            }
+    std::size_t shown = 0;
+    for (const auto& interface : snapshot.network.interfaces) {
+        if (shown >= 4) {
+            break;
         }
+        const auto rx = history.samples("network-rx:" + interface.name);
+        const auto tx = history.samples("network-tx:" + interface.name);
+        if (!rx.empty()) {
+            rows.push_back(text(interface.name + " RX  " + make_sparkline(rx)));
+        }
+        if (!tx.empty()) {
+            rows.push_back(text(interface.name + " TX  " + make_sparkline(tx)));
+        }
+        ++shown;
     }
 
     return make_panel("LIVE METRIC HISTORY", std::move(rows));
