@@ -20,8 +20,9 @@ ConfigValidation validate_config(const MonitoringConfig& config) {
             "History sample count must be between 1 and 86400");
     }
 
-    if (config.storage_paths.empty()) {
-        result.errors.emplace_back("At least one storage path must be configured");
+    if (config.storage_paths.empty() && !config.discover_mounts) {
+        result.errors.emplace_back(
+            "At least one storage path is required when mount discovery is disabled");
     }
 
     if (std::any_of(config.storage_paths.begin(), config.storage_paths.end(),
