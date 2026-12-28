@@ -129,7 +129,7 @@ ftxui::Element render_dashboard(
                content | flex,
                separator(),
                text(status_message.empty()
-                        ? "J/K SELECT  C COPY  R REFRESH  Q QUIT"
+                        ? "J/K SELECT  C COPY  A AI  R REFRESH  Q QUIT"
                         : status_message) |
                    color(status_message.empty()
                              ? muted_color()
