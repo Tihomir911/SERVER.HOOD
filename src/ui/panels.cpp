@@ -345,7 +345,7 @@ ftxui::Element render_errors_panel(
 
 ftxui::Element render_history_panel(
     const core::MetricsHistory& history,
-    const core::MonitoringSnapshot&) {
+    const core::MonitoringSnapshot& snapshot) {
     using namespace ftxui;
     Elements rows;
     const auto cpu = history.samples("cpu");
@@ -357,6 +357,22 @@ ftxui::Element render_history_panel(
     rows.push_back(text("MEMORY  " + make_sparkline(memory) +
                         (memory.empty() ? "" : "  " +
                             format_percent(memory.back().value))));
+
+    std::size_t shown = 0;
+    for (const auto& interface : snapshot.network.interfaces) {
+        if (interface.virtual_interface || shown >= 2) {
+            continue;
+        }
+
+        const auto receive = history.samples("network-rx:" + interface.name);
+        const auto transmit = history.samples("network-tx:" + interface.name);
+        if (!receive.empty() || !transmit.empty()) {
+            rows.push_back(text(interface.name + " RX " +
+                                make_sparkline(receive, 16) +
+                                " TX " + make_sparkline(transmit, 16)));
+            ++shown;
+        }
+    }
 
     return make_panel("LIVE METRIC HISTORY", std::move(rows));
 }
