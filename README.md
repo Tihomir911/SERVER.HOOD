@@ -15,7 +15,7 @@ The application runs on the machine being monitored. It does not require an acco
 - Configurable HTTP/HTTPS health probes.
 - System, storage, Docker and service findings.
 - Bounded in-memory metric history with compact sparklines.
-- Local in-memory event history and watchdog recovery proposals.
+- Bounded in-memory event history plus a private local JSONL event log with rotation and watchdog recovery proposals.
 - Optional, manually invoked Ollama summaries restricted to loopback endpoints.
 - Multi-page terminal dashboard with automatic and manual refresh.
 
@@ -74,7 +74,11 @@ The local files are ignored by Git. Never commit real hostnames, usernames, IP/M
   "discover_mounts": true,
   "storage_paths": ["/"],
   "docker_enabled": false,
-  "docker_socket": "/var/run/docker.sock"
+  "docker_socket": "/var/run/docker.sock",
+  "ai_enabled": false,
+  "ai_endpoint": "http://127.0.0.1:11434",
+  "ai_model": "",
+  "ai_timeout_ms": 10000
 }
 \`\`\`
 
@@ -94,11 +98,11 @@ Configure health probes in \`config/services.json\`. Only enabled HTTP/HTTPS ser
 - Watchdog output consists of recommendations only. No shell command or recovery action is executed.
 - Clipboard shortcuts only copy text; they do not execute commands or change the current shell.
 - Host-specific configuration is stored locally in ignored files.
-- Metric history and event history are currently kept in memory and are bounded.
+- Metric history remains in bounded memory. Events are also written to the ignored `logs/events.jsonl` file with private file permissions and a bounded backup rotation.
 - Network and AI integrations must remain explicitly configured and documented. Local AI is disabled by default and accepts only localhost/loopback endpoints.
 
 ## Development status
 
-The core collectors, service probes, health agents, monitoring engine, configuration loader, event history, dashboard pages, clipboard helpers and automatic refresh path are present. The project still requires operator-side testing on the target server, terminal compatibility checks, and further development of persistent logs and operator-side validation on the target server.
+The core collectors, service probes, health agents, monitoring engine, configuration loader, event history, dashboard pages, clipboard helpers and automatic refresh path are present. The project still requires operator-side testing on the target server, terminal compatibility checks, and operator-side testing on the target server, terminal compatibility checks and additional monitoring refinements.
 
-See [docs/architecture.md](docs/architecture.md), [docs/collectors.md](docs/collectors.md)  [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md) and [docs/ai-provider.md](docs/ai-provider.md).
+See [docs/architecture.md](docs/architecture.md), [docs/collectors.md](docs/collectors.md), [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md), [docs/event-log.md](docs/event-log.md) and [docs/ai-provider.md](docs/ai-provider.md).
