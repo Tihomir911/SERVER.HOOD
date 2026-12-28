@@ -44,6 +44,11 @@ add_executable(server-hood
     src/ui/formatters.cpp
     src/ui/panels.cpp
     src/ui/dashboard.cpp
+    src/ui/sparkline.cpp
+    src/ui/clipboard.cpp
+    src/collectors/host_collector.cpp
+    src/core/event_log.cpp
+    src/agents/watchdog_advisor.cpp
     src/collectors/system_collector.cpp
     src/core/monitoring_config.cpp
     src/core/monitoring_snapshot.cpp
@@ -109,6 +114,30 @@ if(BUILD_TESTING)
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
     add_test(NAME formatters COMMAND formatters-test)
+
+    add_executable(ui-helpers-test
+        tests/ui_helpers_test.cpp
+        src/ui/clipboard.cpp
+    )
+    target_include_directories(ui-helpers-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_compile_options(ui-helpers-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME ui-helpers COMMAND ui-helpers-test)
+
+    add_executable(sparkline-test
+        tests/sparkline_test.cpp
+        src/ui/sparkline.cpp
+    )
+    target_include_directories(sparkline-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_compile_options(sparkline-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME sparkline COMMAND sparkline-test)
 
     add_executable(system-health-agent-test
         tests/system_health_agent_test.cpp
@@ -238,7 +267,7 @@ if(BUILD_TESTING)
     target_include_directories(docker-collector-test PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
     )
-    target_link_libraries(docker-collector-test PRIVATE CURL::libcurl)
+    target_link_libraries(docker-collector-test PRIVATE CURL::libcurl nlohmann_json::nlohmann_json)
     target_compile_options(docker-collector-test PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
