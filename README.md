@@ -16,6 +16,7 @@ The application runs on the machine being monitored. It does not require an acco
 - System, storage, Docker and service findings.
 - Bounded in-memory metric history with compact sparklines.
 - Local in-memory event history and watchdog recovery proposals.
+- Optional, manually invoked Ollama summaries restricted to loopback endpoints.
 - Multi-page terminal dashboard with automatic and manual refresh.
 
 ## Dashboard navigation
@@ -94,10 +95,10 @@ Configure health probes in \`config/services.json\`. Only enabled HTTP/HTTPS ser
 - Clipboard shortcuts only copy text; they do not execute commands or change the current shell.
 - Host-specific configuration is stored locally in ignored files.
 - Metric history and event history are currently kept in memory and are bounded.
-- Network and AI integrations must remain explicitly configured and documented.
+- Network and AI integrations must remain explicitly configured and documented. Local AI is disabled by default and accepts only localhost/loopback endpoints.
 
 ## Development status
 
-The core collectors, service probes, health agents, monitoring engine, configuration loader, event history, dashboard pages, clipboard helpers and automatic refresh path are present. The project still requires operator-side testing on the target server, terminal compatibility checks, and further development of persistent logs and optional AI analysis.
+The core collectors, service probes, health agents, monitoring engine, configuration loader, event history, dashboard pages, clipboard helpers and automatic refresh path are present. The project still requires operator-side testing on the target server, terminal compatibility checks, and further development of persistent logs and operator-side validation on the target server.
 
 See [docs/architecture.md](docs/architecture.md), [docs/collectors.md](docs/collectors.md) and [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md).
