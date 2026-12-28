@@ -5,5 +5,9 @@
   "discover_mounts": true,
   "storage_paths": ["/"],
   "docker_enabled": false,
-  "docker_socket": "/var/run/docker.sock"
+  "docker_socket": "/var/run/docker.sock",
+  "ai_enabled": false,
+  "ai_endpoint": "http://127.0.0.1:11434",
+  "ai_model": "",
+  "ai_timeout_ms": 10000
 }
