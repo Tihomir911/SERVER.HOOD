@@ -96,6 +96,22 @@ ConfigLoadResult ConfigLoader::load(
         read_value(server_document, "docker_socket",
                    result.config.docker_socket, server_config_path,
                    result.errors);
+        read_value(server_document, "ai_enabled",
+                   result.config.ai_enabled, server_config_path,
+                   result.errors);
+        read_value(server_document, "ai_endpoint",
+                   result.config.ai_endpoint, server_config_path,
+                   result.errors);
+        read_value(server_document, "ai_model",
+                   result.config.ai_model, server_config_path,
+                   result.errors);
+        long long ai_timeout_ms = result.config.ai_timeout.count();
+        read_value(server_document, "ai_timeout_ms",
+                   ai_timeout_ms, server_config_path, result.errors);
+        if (ai_timeout_ms > 0) {
+            result.config.ai_timeout =
+                std::chrono::milliseconds{ai_timeout_ms};
+        }
 
         if (refresh_interval_ms > 0) {
             result.config.refresh_interval =
