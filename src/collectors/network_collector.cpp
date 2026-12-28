@@ -11,9 +11,17 @@
 #include <set>
 #include <string>
 #include <cstring>
+#include <string_view>
 
 namespace serverhood::collectors {
 namespace {
+
+bool is_virtual_interface(std::string_view name) {
+    return name.starts_with("docker") || name.starts_with("br-") ||
+           name.starts_with("veth") || name.starts_with("virbr") ||
+           name.starts_with("podman") || name.starts_with("cni") ||
+           name.starts_with("flannel") || name.starts_with("kube");
+}
 
 void collect_local_addresses(NetworkSnapshot& snapshot) {
     struct ifaddrs* interfaces = nullptr;
@@ -61,14 +69,19 @@ void collect_local_addresses(NetworkSnapshot& snapshot) {
             continue;
         }
 
+        const std::string_view interface_name{current->ifa_name};
         snapshot.addresses.push_back(NetworkAddressMetrics{
-            current->ifa_name, value, family == AF_INET ? "IPv4" : "IPv6"});
+            current->ifa_name, value, family == AF_INET ? "IPv4" : "IPv6",
+            is_virtual_interface(interface_name)});
     }
 
     ::freeifaddrs(interfaces);
     std::sort(snapshot.addresses.begin(), snapshot.addresses.end(),
               [](const NetworkAddressMetrics& left,
                  const NetworkAddressMetrics& right) {
+                  if (left.virtual_interface != right.virtual_interface) {
+                      return !left.virtual_interface;
+                  }
                   if (left.family != right.family) {
                       return left.family == "IPv4";
                   }
@@ -127,6 +140,7 @@ NetworkSnapshot LinuxNetworkCollector::collect(std::string_view interface) {
 
         NetworkInterfaceMetrics metrics;
         metrics.name = name;
+        metrics.virtual_interface = is_virtual_interface(name);
         metrics.received_bytes = received;
         metrics.transmitted_bytes = transmitted;
 
@@ -156,6 +170,14 @@ NetworkSnapshot LinuxNetworkCollector::collect(std::string_view interface) {
     }
 
     collect_local_addresses(snapshot);
+    std::sort(snapshot.interfaces.begin(), snapshot.interfaces.end(),
+              [](const NetworkInterfaceMetrics& left,
+                 const NetworkInterfaceMetrics& right) {
+                  if (left.virtual_interface != right.virtual_interface) {
+                      return !left.virtual_interface;
+                  }
+                  return left.name < right.name;
+              });
     return snapshot;
 }
 
