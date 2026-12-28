@@ -5,6 +5,7 @@
 
 #include "serverhood/agents/agent_coordinator.hpp"
 #include "serverhood/collectors/docker_collector.hpp"
+#include "serverhood/collectors/host_collector.hpp"
 #include "serverhood/collectors/network_collector.hpp"
 #include "serverhood/collectors/storage_collector.hpp"
 #include "serverhood/collectors/system_collector.hpp"
@@ -20,6 +21,7 @@ public:
         const MonitoringConfig& config);
 
 private:
+    collectors::LinuxHostCollector host_collector_;
     collectors::LinuxSystemCollector system_collector_;
     collectors::LinuxStorageCollector storage_collector_;
     collectors::LinuxNetworkCollector network_collector_;
@@ -28,4 +30,4 @@ private:
     agents::AgentCoordinator agent_coordinator_;
 };
 
-}  // namespace serverhood::core
+}
