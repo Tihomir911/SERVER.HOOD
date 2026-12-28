@@ -4,6 +4,7 @@
 #include "serverhood/core/monitoring_snapshot.hpp"
 
 #include "serverhood/agents/agent_coordinator.hpp"
+#include "serverhood/agents/network_health_agent.hpp"
 #include "serverhood/collectors/docker_collector.hpp"
 #include "serverhood/collectors/host_collector.hpp"
 #include "serverhood/collectors/network_collector.hpp"
@@ -28,6 +29,7 @@ private:
     collectors::DockerCollector docker_collector_;
     services::HttpServiceProbe service_probe_;
     agents::AgentCoordinator agent_coordinator_;
+    agents::NetworkHealthAgent network_agent_;
 };
 
 }
