@@ -14,6 +14,7 @@ SERVER.HOOD uses a full-screen terminal interface.
 | J | Select next mount point or IP address |
 | K | Select previous mount point or IP address |
 | C | Copy the selected command |
+| A | Request an Ollama summary on the Agents page |
 | R | Collect a fresh snapshot |
 | Q | Exit |
 
@@ -26,5 +27,7 @@ Paste the command into another terminal. It is not executed by SERVER.HOOD and d
 ## Network page
 
 Select an active local IPv4 or IPv6 address with J/K. The selected row displays an SSH command using the current runtime username. Press C to copy it, then paste it into a separate terminal.
+
+The Agents page accepts A to request a one-shot local Ollama summary when ai_enabled is explicitly enabled in config/server.json. It can block the dashboard while the local model responds. AI output is advisory only.
 
 Clipboard support uses OSC 52. Some terminal emulators and SSH clients require clipboard access to be enabled. When clipboard access is unavailable, the generated command stays visible for manual selection.
