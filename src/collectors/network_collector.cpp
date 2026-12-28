@@ -18,8 +18,9 @@ namespace serverhood::collectors {
 namespace {
 
 bool is_virtual_interface(std::string_view name) {
-    return name.starts_with("docker") || name.starts_with("br-") ||
-           name.starts_with("veth") || name.starts_with("virbr") ||
+    return name.starts_with("docker") || name == "br0" ||
+           name.starts_with("br-") || name.starts_with("veth") ||
+           name.starts_with("virbr") ||
            name.starts_with("podman") || name.starts_with("cni") ||
            name.starts_with("flannel") || name.starts_with("kube");
 }
