@@ -13,6 +13,7 @@ struct MonitoringConfig {
     std::chrono::milliseconds refresh_interval{1000};
     std::size_t history_samples{60};
     std::vector<std::string> storage_paths{"/"};
+    bool discover_mounts{true};
     std::string network_interface;
     bool docker_enabled{false};
     std::string docker_socket{"/var/run/docker.sock"};
@@ -30,4 +31,4 @@ struct ConfigValidation {
 [[nodiscard]] ConfigValidation validate_config(
     const MonitoringConfig& config);
 
-}  // namespace serverhood::core
+}
