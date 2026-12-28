@@ -370,16 +370,15 @@ ftxui::Element render_events_panel(const core::EventLog& event_log) {
         rows.push_back(text("No events recorded yet") | color(muted_color()));
     }
 
-    const auto begin = entries.size() > 30 ? entries.size() - 30 : 0;
+    const auto begin = entries.size() > 10 ? entries.size() - 10 : 0;
     for (std::size_t index = begin; index < entries.size(); ++index) {
         const auto& entry = entries[index];
         rows.push_back(text(event_time(entry.recorded_at) + "  " +
                             format_severity(entry.severity) + "  " +
-                            entry.source) |
+                            entry.source + "  " + entry.message) |
                        color(severity_color(entry.severity)));
-        rows.push_back(text("  " + entry.message));
     }
-    return make_panel("LOCAL EVENT LOG", std::move(rows));
+    return make_panel("RECENT EVENTS", std::move(rows));
 }
 
 ftxui::Element render_watchdog_panel(
@@ -421,24 +420,84 @@ ftxui::Element render_ai_summary_panel(
     if (!ai_enabled) {
         rows.push_back(text("Local AI is disabled in config/server.json") |
                        color(muted_color()));
-        rows.push_back(text("Set ai_enabled=true and choose an installed local model.") |
-                       color(muted_color()));
     } else if (summary.success) {
         rows.push_back(text("LOCAL OLLAMA SUMMARY") |
                        color(success_color()) | bold);
-        rows.push_back(paragraph(summary.summary));
+        std::string text_summary = summary.summary;
+        if (text_summary.size() > 420) {
+            text_summary.resize(420);
+            text_summary += "...";
+        }
+        rows.push_back(paragraph(text_summary));
     } else if (!summary.error.empty()) {
-        rows.push_back(text("AI ANALYSIS UNAVAILABLE") |
-                       color(warning_color()) | bold);
-        rows.push_back(text(summary.error));
+        rows.push_back(text("AI ANALYSIS UNAVAILABLE: " + summary.error) |
+                       color(warning_color()));
     } else {
-        rows.push_back(text("Press A to request a local summary of current findings.") |
-                       color(muted_color()));
-        rows.push_back(text("Only loopback Ollama endpoints are accepted.") |
+        rows.push_back(text("AI READY — PRESS A FOR A MANUAL LOCAL SUMMARY") |
                        color(muted_color()));
     }
 
     return make_panel("OPTIONAL LOCAL AI ANALYSIS", std::move(rows));
+}
+
+ftxui::Element render_agents_panel(
+    const core::MonitoringSnapshot& snapshot,
+    const std::vector<agents::WatchdogProposal>& proposals,
+    const ai::AIAnalysisResult& ai_summary,
+    bool ai_enabled) {
+    using namespace ftxui;
+    Elements rows;
+    const auto counts = core::count_findings(snapshot.findings);
+
+    rows.push_back(text("CRITICAL " + std::to_string(counts.critical) +
+                        "  |  WARNING " + std::to_string(counts.warning) +
+                        "  |  INFO " + std::to_string(counts.info)) |
+                   color(text_color()) | bold);
+
+    const auto finding_count = std::min<std::size_t>(
+        snapshot.findings.size(), 3);
+    for (std::size_t index = 0; index < finding_count; ++index) {
+        const auto& finding = snapshot.findings[index];
+        rows.push_back(text(format_severity(finding.severity) + "  " +
+                            finding.title) |
+                       color(severity_color(finding.severity)));
+    }
+    if (snapshot.findings.size() > finding_count) {
+        rows.push_back(text("... " +
+            std::to_string(snapshot.findings.size() - finding_count) +
+            " more findings") | color(muted_color()));
+    }
+
+    rows.push_back(text("WATCHDOG PROPOSALS: " +
+                        std::to_string(proposals.size()) +
+                        "  |  APPROVAL REQUIRED") |
+                   color(warning_color()));
+    const auto proposal_count = std::min<std::size_t>(proposals.size(), 2);
+    for (std::size_t index = 0; index < proposal_count; ++index) {
+        rows.push_back(text("-> " + proposals[index].title) |
+                       color(muted_color()));
+    }
+    rows.push_back(separator());
+
+    if (!ai_enabled) {
+        rows.push_back(text("LOCAL AI: DISABLED") | color(muted_color()));
+    } else if (ai_summary.success) {
+        std::string summary = ai_summary.summary;
+        if (summary.size() > 320) {
+            summary.resize(320);
+            summary += "...";
+        }
+        rows.push_back(text("LOCAL AI SUMMARY") | color(success_color()) | bold);
+        rows.push_back(paragraph(summary));
+    } else if (!ai_summary.error.empty()) {
+        rows.push_back(text("LOCAL AI: " + ai_summary.error) |
+                       color(warning_color()));
+    } else {
+        rows.push_back(text("LOCAL AI: PRESS A TO SUMMARIZE WITH OLLAMA") |
+                       color(muted_color()));
+    }
+
+    return make_panel("AGENTS & WATCHDOG", std::move(rows));
 }
 
 
