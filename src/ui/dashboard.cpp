@@ -83,7 +83,7 @@ ftxui::Element render_dashboard(
             content = vbox({
                 render_overview_panel(snapshot),
                 hbox({
-                    render_history_panel(history) | flex,
+                    render_history_panel(history, snapshot) | flex,
                     render_findings_panel(snapshot) | flex,
                 }),
                 hbox({
