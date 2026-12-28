@@ -7,6 +7,8 @@
 
 namespace serverhood::ai {
 
+[[nodiscard]] bool is_loopback_endpoint(const std::string& endpoint);
+
 struct AIAnalysisResult {
     bool success{false};
     std::string summary;
