@@ -168,6 +168,7 @@ AIAnalysisResult OllamaProvider::summarize(
     const auto timeout_ms = static_cast<long>(config_.timeout.count());
     curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
     curl_easy_setopt(handle, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(handle, CURLOPT_NOPROXY, "*");
     curl_easy_setopt(handle, CURLOPT_POST, 1L);
     curl_easy_setopt(handle, CURLOPT_POSTFIELDS, request_body.c_str());
     curl_easy_setopt(handle, CURLOPT_POSTFIELDSIZE,
