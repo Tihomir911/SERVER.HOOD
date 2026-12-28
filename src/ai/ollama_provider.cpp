@@ -3,21 +3,61 @@
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
 
+#include <charconv>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace serverhood::ai {
-namespace {
 
 bool is_loopback_endpoint(const std::string& endpoint) {
-    return endpoint == "http://localhost" ||
-           endpoint.starts_with("http://localhost:") ||
-           endpoint == "http://127.0.0.1" ||
-           endpoint.starts_with("http://127.0.0.1:") ||
-           endpoint == "http://[::1]" ||
-           endpoint.starts_with("http://[::1]:");
+    constexpr std::string_view scheme{"http://"};
+    if (!endpoint.starts_with(scheme)) {
+        return false;
+    }
+
+    std::string authority = endpoint.substr(scheme.size());
+    if (!authority.empty() && authority.back() == '/') {
+        authority.pop_back();
+    }
+    if (authority.empty() ||
+        authority.find_first_of("/?#@\\\\") != std::string::npos) {
+        return false;
+    }
+
+    const auto valid_port = [](std::string_view port) {
+        if (port.empty()) {
+            return false;
+        }
+        unsigned int value = 0;
+        const auto parsed = std::from_chars(
+            port.data(), port.data() + port.size(), value);
+        return parsed.ec == std::errc{} &&
+               parsed.ptr == port.data() + port.size() &&
+               value > 0 && value <= 65535;
+    };
+
+    constexpr std::string_view ipv6{"[::1]"};
+    if (authority.starts_with(ipv6)) {
+        const auto suffix = std::string_view{authority}.substr(ipv6.size());
+        return suffix.empty() ||
+               (suffix.starts_with(':') && valid_port(suffix.substr(1)));
+    }
+
+    const auto colon = authority.rfind(':');
+    std::string_view host{authority};
+    if (colon != std::string::npos) {
+        host = std::string_view{authority}.substr(0, colon);
+        if (!valid_port(std::string_view{authority}.substr(colon + 1))) {
+            return false;
+        }
+    }
+
+    return host == "localhost" || host == "127.0.0.1";
 }
+
+namespace {
 
 bool initialize_curl() {
     static std::once_flag initialized;
