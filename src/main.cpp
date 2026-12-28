@@ -32,6 +32,8 @@ int main() {
             controller.history(),
             controller.event_log(),
             controller.watchdog_proposals(),
+            controller.ai_summary(),
+            controller.config().ai_enabled,
             page,
             selected_mount,
             selected_address,
@@ -91,6 +93,17 @@ int main() {
             } else if (page == DashboardPage::network &&
                        selected_address > 0) {
                 --selected_address;
+            }
+            return true;
+        } else if (event == Event::Character('a') ||
+                   event == Event::Character('A')) {
+            if (page == DashboardPage::agents) {
+                const auto result = controller.request_ai_summary();
+                status_message = result.success
+                    ? "Local AI summary updated."
+                    : "Local AI summary failed: " + result.error;
+            } else {
+                status_message = "Open page 6 (Agents) to request a local AI summary.";
             }
             return true;
         } else if (event == Event::Character('c') ||
