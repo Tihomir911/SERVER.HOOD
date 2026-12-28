@@ -49,6 +49,7 @@ add_executable(server-hood
     src/collectors/host_collector.cpp
     src/core/event_log.cpp
     src/agents/watchdog_advisor.cpp
+    src/agents/network_health_agent.cpp
     src/collectors/system_collector.cpp
     src/core/monitoring_config.cpp
     src/core/monitoring_snapshot.cpp
@@ -138,6 +139,18 @@ if(BUILD_TESTING)
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
     add_test(NAME sparkline COMMAND sparkline-test)
+
+    add_executable(network-health-agent-test
+        tests/network_health_agent_test.cpp
+        src/agents/network_health_agent.cpp
+    )
+    target_include_directories(network-health-agent-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_compile_options(network-health-agent-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME network-health-agent COMMAND network-health-agent-test)
 
     add_executable(system-health-agent-test
         tests/system_health_agent_test.cpp
