@@ -1,4 +1,5 @@
 #include "serverhood/core/dashboard_controller.hpp"
+#include "serverhood/ai/ollama_provider.hpp"
 
 #include <utility>
 #include <unordered_map>
@@ -24,6 +25,19 @@ DashboardController::DashboardController() {
             error
         });
     }
+}
+
+ai::AIAnalysisResult DashboardController::request_ai_summary() {
+    if (!config_.ai_enabled) {
+        ai_summary_ = ai::AIAnalysisResult{
+            false, {}, "Local AI is disabled in config/server.json"};
+        return ai_summary_;
+    }
+
+    ai::OllamaProvider provider(ai::OllamaConfig{
+        config_.ai_endpoint, config_.ai_model, config_.ai_timeout});
+    ai_summary_ = provider.summarize(snapshot_.findings);
+    return ai_summary_;
 }
 
 void DashboardController::refresh() {
@@ -124,6 +138,10 @@ const MetricsHistory& DashboardController::history() const noexcept {
 
 const EventLog& DashboardController::event_log() const noexcept {
     return event_log_;
+}
+
+const ai::AIAnalysisResult& DashboardController::ai_summary() const noexcept {
+    return ai_summary_;
 }
 
 const std::vector<agents::WatchdogProposal>&
