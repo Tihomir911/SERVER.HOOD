@@ -1,6 +1,7 @@
 #include "serverhood/core/dashboard_controller.hpp"
 
 #include <utility>
+#include <unordered_map>
 
 namespace serverhood::core {
 
@@ -13,10 +14,21 @@ DashboardController::DashboardController() {
     engine_.add_agent(system_agent_);
     engine_.add_agent(service_agent_);
     history_.set_capacity(config_.history_samples);
+    event_log_.set_capacity(config_.history_samples * 4);
+
+    for (const auto& error : config_errors_) {
+        event_log_.append(EventRecord{
+            std::chrono::system_clock::now(),
+            agents::FindingSeverity::warning,
+            "configuration",
+            error
+        });
+    }
 }
 
 void DashboardController::refresh() {
     snapshot_ = engine_.collect(config_);
+    watchdog_proposals_ = watchdog_advisor_.analyze(snapshot_);
 
     const auto timestamp = snapshot_.observed_at;
     if (snapshot_.system.cpu.usage_percent.has_value()) {
@@ -43,6 +55,49 @@ void DashboardController::refresh() {
                              *interface.transmit_bytes_per_second});
         }
     }
+
+    record_finding_changes();
+}
+
+void DashboardController::record_finding_changes() {
+    std::unordered_map<std::string, std::string> current;
+    for (const auto& finding : snapshot_.findings) {
+        const auto description = finding.title + ": " + finding.description;
+        current.emplace(finding.id, description);
+
+        const auto previous = active_findings_.find(finding.id);
+        if (previous == active_findings_.end() ||
+            previous->second != description) {
+            event_log_.append(EventRecord{
+                snapshot_.observed_at,
+                finding.severity,
+                finding.source,
+                description
+            });
+        }
+    }
+
+    for (const auto& previous : active_findings_) {
+        if (!current.contains(previous.first)) {
+            event_log_.append(EventRecord{
+                snapshot_.observed_at,
+                agents::FindingSeverity::info,
+                "monitoring",
+                "Condition cleared: " + previous.second
+            });
+        }
+    }
+
+    for (const auto& error : snapshot_.collection_errors) {
+        event_log_.append(EventRecord{
+            snapshot_.observed_at,
+            agents::FindingSeverity::warning,
+            "collector",
+            error
+        });
+    }
+
+    active_findings_ = std::move(current);
 }
 
 const MonitoringSnapshot& DashboardController::snapshot() const noexcept {
@@ -65,6 +120,15 @@ DashboardController::refresh_interval() const noexcept {
 
 const MetricsHistory& DashboardController::history() const noexcept {
     return history_;
+}
+
+const EventLog& DashboardController::event_log() const noexcept {
+    return event_log_;
+}
+
+const std::vector<agents::WatchdogProposal>&
+DashboardController::watchdog_proposals() const noexcept {
+    return watchdog_proposals_;
 }
 
 }
