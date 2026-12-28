@@ -7,6 +7,7 @@
 #include <mutex>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 
 namespace serverhood::ai {
@@ -159,6 +160,10 @@ AIAnalysisResult OllamaProvider::summarize(
     std::string response;
     struct curl_slist* headers = nullptr;
     headers = curl_slist_append(headers, "Content-Type: application/json");
+    if (headers == nullptr) {
+        curl_easy_cleanup(handle);
+        return {false, {}, "Unable to allocate local AI request headers"};
+    }
 
     const auto timeout_ms = static_cast<long>(config_.timeout.count());
     curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
