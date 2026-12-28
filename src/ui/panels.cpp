@@ -131,7 +131,7 @@ ftxui::Element render_storage_panel(
             mount_rows.push_back(line);
         }
 
-        rows.push_back(vbox(std::move(mount_rows)) | yframe() | flex);
+        rows.push_back(yframe(vbox(std::move(mount_rows))) | flex);
 
         const auto& mount = snapshot.storage.mounts[selected];
         rows.push_back(separator());
