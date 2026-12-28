@@ -1,5 +1,4 @@
 #include "serverhood/core/monitoring_config.hpp"
-#include "serverhood/ai/ai_provider.hpp"
 
 #include <algorithm>
 #include <set>
@@ -34,22 +33,6 @@ ConfigValidation validate_config(const MonitoringConfig& config) {
     if (config.docker_enabled && config.docker_socket.empty()) {
         result.errors.emplace_back(
             "Docker socket path cannot be empty when Docker monitoring is enabled");
-    }
-
-    if (config.ai_enabled) {
-        if (!ai::is_loopback_endpoint(config.ai_endpoint)) {
-            result.errors.emplace_back(
-                "AI endpoint must use localhost or a loopback IP address");
-        }
-        if (config.ai_model.empty()) {
-            result.errors.emplace_back(
-                "A local AI model name is required when AI is enabled");
-        }
-        if (config.ai_timeout < std::chrono::seconds{1} ||
-            config.ai_timeout > std::chrono::minutes{2}) {
-            result.errors.emplace_back(
-                "AI timeout must be between 1 second and 2 minutes");
-        }
     }
 
     std::set<std::string> service_names;
