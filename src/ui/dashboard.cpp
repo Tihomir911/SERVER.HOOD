@@ -103,7 +103,7 @@ ftxui::Element render_dashboard(
             content = render_storage_panel(snapshot, selected_mount);
             break;
         case DashboardPage::network:
-            content = render_network_panel(snapshot, selected_address);
+            content = render_network_panel(snapshot, history, selected_address);
             break;
         case DashboardPage::services:
             content = render_services_panel(snapshot);
