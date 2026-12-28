@@ -67,9 +67,7 @@ An agent does not execute shell commands or change host configuration.
 
 ### AI analysis providers
 
-An optional AI provider may later summarize findings, correlate events or
-explain likely causes. It will sit behind a narrow provider interface and
-receive only the minimum observation data needed for a request.
+An optional AI provider can summarize findings on explicit user request. The current Ollama adapter is disabled by default, accepts only loopback endpoints and receives agent findings rather than raw host inventory. Its output is advisory and never controls monitoring or recovery actions.
 
 AI output is advisory. It cannot directly execute tools, run arbitrary
 commands, restart services, edit configuration or change network settings.
@@ -88,7 +86,9 @@ approval. Restart loops and repeated destructive actions must be prevented.
 
 The TUI is a presentation layer. It displays the large SERVER ASCII header
 with SERVER INFRASTRUCTURE AUDIT directly beneath it, followed by system
-and service information. Collectors and agents must not depend on UI code.
+and service information. Separate pages expose mounted filesystems, local
+IP addresses, Docker containers, findings and event history. Clipboard shortcuts
+copy suggested shell commands but never execute them. Collectors and agents must not depend on UI code.
 
 ## Data flow
 
