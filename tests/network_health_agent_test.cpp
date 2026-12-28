@@ -15,6 +15,11 @@ int main() {
     baseline.addresses.push_back(NetworkAddressMetrics{
         "enp1s0", "192.0.2.10", "IPv4"});
 
+    baseline.interfaces.push_back(NetworkInterfaceMetrics{
+        "veth-test", 10, 20, std::nullopt, std::nullopt, true});
+    baseline.addresses.push_back(NetworkAddressMetrics{
+        "veth-test", "172.18.0.2", "IPv4", true});
+
     const auto initial = agent.analyze(baseline);
     assert(initial.empty());
 
