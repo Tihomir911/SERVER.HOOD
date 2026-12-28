@@ -18,6 +18,7 @@ MonitoringSnapshot MonitoringEngine::collect(const MonitoringConfig& config) {
         return snapshot;
     }
     snapshot.observed_at = std::chrono::system_clock::now();
+    snapshot.host = host_collector_.collect();
 
     std::string system_error;
     const auto system = system_collector_.collect(&system_error);
@@ -28,12 +29,13 @@ MonitoringSnapshot MonitoringEngine::collect(const MonitoringConfig& config) {
             "System metrics unavailable: " + system_error);
     }
 
-    snapshot.storage = storage_collector_.collect(config.storage_paths);
+    snapshot.storage = storage_collector_.collect(
+        config.storage_paths, config.discover_mounts);
     snapshot.network = network_collector_.collect(config.network_interface);
 
     snapshot.docker_monitoring_enabled = config.docker_enabled;
     if (config.docker_enabled) {
-        snapshot.docker = docker_collector_.probe(config.docker_socket);
+        snapshot.docker = docker_collector_.collect(config.docker_socket);
     }
 
     for (const auto& endpoint : config.services) {
@@ -60,4 +62,4 @@ MonitoringSnapshot MonitoringEngine::collect(const MonitoringConfig& config) {
     return snapshot;
 }
 
-}  // namespace serverhood::core
+}
