@@ -31,7 +31,8 @@ namespace serverhood::ui {
     const core::MonitoringSnapshot& snapshot,
     const std::vector<std::string>& config_errors);
 [[nodiscard]] ftxui::Element render_history_panel(
-    const core::MetricsHistory& history);
+    const core::MetricsHistory& history,
+    const core::MonitoringSnapshot& snapshot);
 [[nodiscard]] ftxui::Element render_events_panel(
     const core::EventLog& event_log);
 [[nodiscard]] ftxui::Element render_watchdog_panel(
