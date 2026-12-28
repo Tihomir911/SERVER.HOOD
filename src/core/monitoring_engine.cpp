@@ -53,6 +53,10 @@ MonitoringSnapshot MonitoringEngine::collect(const MonitoringConfig& config) {
     snapshot.findings.insert(snapshot.findings.end(),
                              storage_findings.begin(), storage_findings.end());
 
+    auto network_findings = network_agent_.analyze(snapshot.network);
+    snapshot.findings.insert(snapshot.findings.end(),
+                             network_findings.begin(), network_findings.end());
+
     const agents::DockerHealthAgent docker_agent;
     auto docker_findings = docker_agent.analyze(
         snapshot.docker, snapshot.docker_monitoring_enabled);
