@@ -28,7 +28,7 @@ The architecture uses small components with explicit responsibilities:
                   |
           +-------+--------+
           |                |
-        TUI view       Local history
+        TUI view       Local event history
 
 ## Components
 
@@ -95,8 +95,7 @@ copy suggested shell commands but never execute them. Collectors and agents must
 1. Collectors and probes gather a snapshot.
 2. The coordinator builds an observation context.
 3. Agents analyze that context and return findings.
-4. Findings are presented in the dashboard and may be retained in local
-   in-memory history.
+4. Findings are presented in the dashboard, retained in bounded in-memory history and appended to a private local JSONL event log.
 5. Optional AI analysis can summarize selected findings without becoming an
    authority for system actions.
 
