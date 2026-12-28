@@ -18,14 +18,20 @@ struct NetworkInterfaceMetrics {
     std::optional<double> transmit_bytes_per_second;
 };
 
+struct NetworkAddressMetrics {
+    std::string interface;
+    std::string address;
+    std::string family;
+};
+
 struct NetworkSnapshot {
     std::vector<NetworkInterfaceMetrics> interfaces;
+    std::vector<NetworkAddressMetrics> addresses;
     std::vector<std::string> errors;
 };
 
 class LinuxNetworkCollector {
 public:
-
     [[nodiscard]] NetworkSnapshot collect(std::string_view interface = {});
 
 private:
