@@ -1,4 +1,5 @@
 #include "serverhood/core/monitoring_config.hpp"
+#include "serverhood/ai/ai_provider.hpp"
 
 #include <algorithm>
 #include <set>
@@ -36,14 +37,7 @@ ConfigValidation validate_config(const MonitoringConfig& config) {
     }
 
     if (config.ai_enabled) {
-        const bool loopback_endpoint =
-            config.ai_endpoint == "http://localhost" ||
-            config.ai_endpoint.starts_with("http://localhost:") ||
-            config.ai_endpoint == "http://127.0.0.1" ||
-            config.ai_endpoint.starts_with("http://127.0.0.1:") ||
-            config.ai_endpoint == "http://[::1]" ||
-            config.ai_endpoint.starts_with("http://[::1]:");
-        if (!loopback_endpoint) {
+        if (!ai::is_loopback_endpoint(config.ai_endpoint)) {
             result.errors.emplace_back(
                 "AI endpoint must use localhost or a loopback IP address");
         }
