@@ -16,6 +16,12 @@ DashboardController::DashboardController() {
     engine_.add_agent(service_agent_);
     history_.set_capacity(config_.history_samples);
     event_log_.set_capacity(config_.history_samples * 4);
+    event_log_.append(EventRecord{
+        std::chrono::system_clock::now(),
+        agents::FindingSeverity::info,
+        "system",
+        "SERVER.HOOD monitoring session started"
+    });
 
     for (const auto& error : config_errors_) {
         event_log_.append(EventRecord{
