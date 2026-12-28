@@ -13,5 +13,7 @@ int main() {
     assert(make_cd_command("/mnt/data") == "cd -- '/mnt/data'");
     assert(make_ssh_command("operator", "192.0.2.10") ==
            "ssh 'operator@192.0.2.10'");
+    assert(make_ssh_command("operator", "fe80::1%enp1s0") ==
+           "ssh -6 'operator@fe80::1%enp1s0'");
     return 0;
 }
