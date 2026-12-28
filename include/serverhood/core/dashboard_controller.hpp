@@ -2,9 +2,15 @@
 
 #include "serverhood/agents/service_health_agent.hpp"
 #include "serverhood/agents/system_health_agent.hpp"
+#include "serverhood/agents/watchdog_advisor.hpp"
 #include "serverhood/core/config_loader.hpp"
+#include "serverhood/core/event_log.hpp"
 #include "serverhood/core/metrics_history.hpp"
 #include "serverhood/core/monitoring_engine.hpp"
+
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace serverhood::core {
 
@@ -19,15 +25,24 @@ public:
     [[nodiscard]] const std::vector<std::string>& config_errors() const noexcept;
     [[nodiscard]] std::chrono::milliseconds refresh_interval() const noexcept;
     [[nodiscard]] const MetricsHistory& history() const noexcept;
+    [[nodiscard]] const EventLog& event_log() const noexcept;
+    [[nodiscard]] const std::vector<agents::WatchdogProposal>&
+    watchdog_proposals() const noexcept;
 
 private:
+    void record_finding_changes();
+
     MonitoringConfig config_;
     std::vector<std::string> config_errors_;
     MonitoringEngine engine_;
     agents::SystemHealthAgent system_agent_;
     agents::ServiceHealthAgent service_agent_;
+    agents::WatchdogAdvisor watchdog_advisor_;
     MetricsHistory history_;
+    EventLog event_log_;
     MonitoringSnapshot snapshot_;
+    std::vector<agents::WatchdogProposal> watchdog_proposals_;
+    std::unordered_map<std::string, std::string> active_findings_;
 };
 
 }
