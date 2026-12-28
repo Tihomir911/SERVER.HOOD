@@ -26,11 +26,24 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(ftxui)
 
+set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.11.3
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
 find_package(CURL REQUIRED)
 find_package(Threads REQUIRED)
 
 add_executable(server-hood
     src/main.cpp
+    src/core/config_loader.cpp
+    src/core/dashboard_controller.cpp
+    src/ui/formatters.cpp
+    src/ui/panels.cpp
+    src/ui/dashboard.cpp
     src/collectors/system_collector.cpp
     src/core/monitoring_config.cpp
     src/core/monitoring_snapshot.cpp
@@ -57,6 +70,7 @@ target_link_libraries(server-hood
         ftxui::ftxui
         CURL::libcurl
         Threads::Threads
+        nlohmann_json::nlohmann_json
 )
 
 target_compile_options(server-hood PRIVATE
@@ -70,6 +84,32 @@ target_compile_options(server-hood PRIVATE
 install(TARGETS server-hood RUNTIME DESTINATION bin)
 
 if(BUILD_TESTING)
+    add_executable(config-loader-test
+        tests/config_loader_test.cpp
+        src/core/config_loader.cpp
+        src/core/monitoring_config.cpp
+    )
+    target_include_directories(config-loader-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_link_libraries(config-loader-test PRIVATE nlohmann_json::nlohmann_json)
+    target_compile_options(config-loader-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME config-loader COMMAND config-loader-test)
+
+    add_executable(formatters-test
+        tests/formatters_test.cpp
+        src/ui/formatters.cpp
+    )
+    target_include_directories(formatters-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_compile_options(formatters-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME formatters COMMAND formatters-test)
+
     add_executable(system-health-agent-test
         tests/system_health_agent_test.cpp
         src/agents/system_health_agent.cpp
