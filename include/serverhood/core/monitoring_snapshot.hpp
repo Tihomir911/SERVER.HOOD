@@ -2,6 +2,7 @@
 
 #include "serverhood/agents/agent.hpp"
 #include "serverhood/collectors/docker_collector.hpp"
+#include "serverhood/collectors/host_collector.hpp"
 #include "serverhood/collectors/network_collector.hpp"
 #include "serverhood/collectors/storage_collector.hpp"
 
@@ -15,6 +16,7 @@ namespace serverhood::core {
 struct MonitoringSnapshot {
     std::chrono::system_clock::time_point observed_at{
         std::chrono::system_clock::now()};
+    collectors::HostMetrics host;
     collectors::SystemSnapshot system;
     collectors::StorageSnapshot storage;
     collectors::NetworkSnapshot network;
@@ -34,4 +36,4 @@ struct FindingCounts {
 [[nodiscard]] FindingCounts count_findings(
     const std::vector<agents::AgentFinding>& findings) noexcept;
 
-}  // namespace serverhood::core
+}
