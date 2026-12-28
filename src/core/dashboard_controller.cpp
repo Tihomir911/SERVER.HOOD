@@ -63,7 +63,12 @@ void DashboardController::refresh() {
                         MetricSample{timestamp, mount.usage_percent});
     }
 
+    std::size_t tracked_interfaces = 0;
     for (const auto& interface : snapshot_.network.interfaces) {
+        if (interface.virtual_interface || tracked_interfaces >= 4) {
+            continue;
+        }
+
         if (interface.receive_bytes_per_second.has_value()) {
             history_.append("network-rx:" + interface.name,
                 MetricSample{timestamp,
@@ -74,6 +79,7 @@ void DashboardController::refresh() {
                 MetricSample{timestamp,
                              *interface.transmit_bytes_per_second});
         }
+        ++tracked_interfaces;
     }
 
     record_finding_changes();
