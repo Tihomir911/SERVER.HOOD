@@ -102,15 +102,33 @@ void DashboardController::record_finding_changes() {
         }
     }
 
-    for (const auto& error : snapshot_.collection_errors) {
-        event_log_.append(EventRecord{
-            snapshot_.observed_at,
-            agents::FindingSeverity::warning,
-            "collector",
-            error
-        });
+    std::set<std::string> current_errors(
+        snapshot_.collection_errors.begin(),
+        snapshot_.collection_errors.end());
+
+    for (const auto& error : current_errors) {
+        if (!active_collection_errors_.contains(error)) {
+            event_log_.append(EventRecord{
+                snapshot_.observed_at,
+                agents::FindingSeverity::warning,
+                "collector",
+                error
+            });
+        }
     }
 
+    for (const auto& previous_error : active_collection_errors_) {
+        if (!current_errors.contains(previous_error)) {
+            event_log_.append(EventRecord{
+                snapshot_.observed_at,
+                agents::FindingSeverity::info,
+                "collector",
+                "Collection recovered: " + previous_error
+            });
+        }
+    }
+
+    active_collection_errors_ = std::move(current_errors);
     active_findings_ = std::move(current);
 }
 
