@@ -41,5 +41,10 @@ namespace serverhood::ui {
 [[nodiscard]] ftxui::Element render_ai_summary_panel(
     const ai::AIAnalysisResult& summary,
     bool ai_enabled);
+[[nodiscard]] ftxui::Element render_agents_panel(
+    const core::MonitoringSnapshot& snapshot,
+    const std::vector<agents::WatchdogProposal>& proposals,
+    const ai::AIAnalysisResult& ai_summary,
+    bool ai_enabled);
 
 }
