@@ -1,20 +1,26 @@
 #pragma once
 
+#include "serverhood/agents/watchdog_advisor.hpp"
+#include "serverhood/core/event_log.hpp"
+#include "serverhood/core/metrics_history.hpp"
 #include "serverhood/core/monitoring_snapshot.hpp"
 
 #include <ftxui/dom/elements.hpp>
 
-#include <vector>
+#include <cstddef>
 #include <string>
+#include <vector>
 
 namespace serverhood::ui {
 
 [[nodiscard]] ftxui::Element render_overview_panel(
     const core::MonitoringSnapshot& snapshot);
 [[nodiscard]] ftxui::Element render_storage_panel(
-    const core::MonitoringSnapshot& snapshot);
+    const core::MonitoringSnapshot& snapshot,
+    std::size_t selected_mount);
 [[nodiscard]] ftxui::Element render_network_panel(
-    const core::MonitoringSnapshot& snapshot);
+    const core::MonitoringSnapshot& snapshot,
+    std::size_t selected_address);
 [[nodiscard]] ftxui::Element render_services_panel(
     const core::MonitoringSnapshot& snapshot);
 [[nodiscard]] ftxui::Element render_docker_panel(
@@ -24,5 +30,11 @@ namespace serverhood::ui {
 [[nodiscard]] ftxui::Element render_errors_panel(
     const core::MonitoringSnapshot& snapshot,
     const std::vector<std::string>& config_errors);
+[[nodiscard]] ftxui::Element render_history_panel(
+    const core::MetricsHistory& history);
+[[nodiscard]] ftxui::Element render_events_panel(
+    const core::EventLog& event_log);
+[[nodiscard]] ftxui::Element render_watchdog_panel(
+    const std::vector<agents::WatchdogProposal>& proposals);
 
 }
