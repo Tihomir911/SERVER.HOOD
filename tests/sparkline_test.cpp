@@ -20,6 +20,6 @@ int main() {
     const auto graph = make_sparkline(samples, 4);
     assert(!graph.empty());
     assert(make_sparkline({}, 8) == "—");
-    assert(make_sparkline(samples, 0).empty());
+    assert(make_sparkline(samples, 0) == "—");
     return 0;
 }
