@@ -1,5 +1,6 @@
 #pragma once
 
+#include "serverhood/ai/ai_provider.hpp"
 #include "serverhood/agents/service_health_agent.hpp"
 #include "serverhood/agents/system_health_agent.hpp"
 #include "serverhood/agents/watchdog_advisor.hpp"
@@ -19,6 +20,7 @@ public:
     DashboardController();
 
     void refresh();
+    [[nodiscard]] ai::AIAnalysisResult request_ai_summary();
 
     [[nodiscard]] const MonitoringSnapshot& snapshot() const noexcept;
     [[nodiscard]] const MonitoringConfig& config() const noexcept;
@@ -26,6 +28,7 @@ public:
     [[nodiscard]] std::chrono::milliseconds refresh_interval() const noexcept;
     [[nodiscard]] const MetricsHistory& history() const noexcept;
     [[nodiscard]] const EventLog& event_log() const noexcept;
+    [[nodiscard]] const ai::AIAnalysisResult& ai_summary() const noexcept;
     [[nodiscard]] const std::vector<agents::WatchdogProposal>&
     watchdog_proposals() const noexcept;
 
@@ -40,6 +43,7 @@ private:
     agents::WatchdogAdvisor watchdog_advisor_;
     MetricsHistory history_;
     EventLog event_log_;
+    ai::AIAnalysisResult ai_summary_;
     MonitoringSnapshot snapshot_;
     std::vector<agents::WatchdogProposal> watchdog_proposals_;
     std::unordered_map<std::string, std::string> active_findings_;
