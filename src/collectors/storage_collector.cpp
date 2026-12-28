@@ -37,10 +37,12 @@ struct MountEntry {
     std::string filesystem;
 };
 
-std::vector<MountEntry> discover_mount_entries() {
+std::vector<MountEntry> discover_mount_entries(
+    std::vector<std::string>& errors) {
     std::vector<MountEntry> entries;
     FILE* mounts = ::setmntent("/proc/self/mounts", "r");
     if (mounts == nullptr) {
+        errors.emplace_back("Unable to read mounted filesystem table /proc/self/mounts");
         return entries;
     }
 
@@ -75,7 +77,7 @@ StorageSnapshot LinuxStorageCollector::collect(
     std::set<std::string> seen;
 
     if (discover_mounts) {
-        entries = discover_mount_entries();
+        entries = discover_mount_entries(snapshot.errors);
         for (const auto& entry : entries) {
             seen.insert(entry.path);
         }
