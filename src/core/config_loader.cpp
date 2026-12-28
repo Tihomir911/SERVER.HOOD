@@ -87,6 +87,9 @@ ConfigLoadResult ConfigLoader::load(
         read_value(server_document, "network_interface",
                    result.config.network_interface, server_config_path,
                    result.errors);
+        read_value(server_document, "discover_mounts",
+                   result.config.discover_mounts, server_config_path,
+                   result.errors);
         read_value(server_document, "docker_enabled",
                    result.config.docker_enabled, server_config_path,
                    result.errors);
