@@ -103,7 +103,7 @@ ftxui::Element render_storage_panel(
     using namespace ftxui;
     Elements rows;
 
-    rows.push_back(text("MOUNT POINTS  |  [J/K] SELECT  [C] COPY CD COMMAND") |
+    rows.push_back(text("MOUNT POINTS  |  [J/K] SCROLL  [C] COPY CD COMMAND") |
                    color(muted_color()));
     const auto total = snapshot.storage.mounts.size();
     if (total == 0) {
@@ -111,16 +111,14 @@ ftxui::Element render_storage_panel(
                        color(muted_color()));
     } else {
         const auto selected = std::min(selected_mount, total - 1);
-        const auto proposed_start = selected > 2 ? selected - 2 : 0;
-        const auto start = total > 5
-            ? std::min(proposed_start, total - 5) : 0;
-        const auto end = std::min(total, start + 5);
-
         rows.push_back(text("MOUNT " + std::to_string(selected + 1) +
-                            " / " + std::to_string(total)) |
+                            " / " + std::to_string(total) +
+                            "  |  ALL DETECTED MOUNTS") |
                        color(accent_color()));
 
-        for (std::size_t index = start; index < end; ++index) {
+        Elements mount_rows;
+        mount_rows.reserve(total);
+        for (std::size_t index = 0; index < total; ++index) {
             const auto& mount = snapshot.storage.mounts[index];
             const bool is_selected = index == selected;
             auto line = text(std::string(is_selected ? "> " : "  ") +
@@ -128,10 +126,12 @@ ftxui::Element render_storage_panel(
                              format_percent(mount.usage_percent) + "  " +
                              format_bytes(mount.available_bytes) + " free");
             line = is_selected
-                ? line | color(accent_color()) | bold
+                ? line | color(accent_color()) | bold | focusPosition(0, 0)
                 : line | color(text_color());
-            rows.push_back(line);
+            mount_rows.push_back(line);
         }
+
+        rows.push_back(vbox(std::move(mount_rows)) | yframe() | flex);
 
         const auto& mount = snapshot.storage.mounts[selected];
         rows.push_back(separator());
@@ -139,7 +139,8 @@ ftxui::Element render_storage_panel(
                             "    FS  " + mount.filesystem) |
                        color(muted_color()));
         rows.push_back(text("TOTAL  " + format_bytes(mount.total_bytes) +
-                            "    USED  " + format_bytes(mount.used_bytes)));
+                            "    USED  " + format_bytes(mount.used_bytes) +
+                            "    FREE  " + format_bytes(mount.available_bytes)));
         rows.push_back(text("COPY  " + make_cd_command(mount.path)) |
                        color(success_color()));
     }
@@ -155,6 +156,7 @@ ftxui::Element render_storage_panel(
 
 ftxui::Element render_network_panel(
     const core::MonitoringSnapshot& snapshot,
+    const core::MetricsHistory& history,
     std::size_t selected_address) {
     using namespace ftxui;
     Elements rows;
@@ -192,15 +194,32 @@ ftxui::Element render_network_panel(
     }
 
     rows.push_back(separator());
-    rows.push_back(text("INTERFACE TRAFFIC") | color(accent_color()) | bold);
-    for (std::size_t index = 0;
-         index < std::min<std::size_t>(snapshot.network.interfaces.size(), 3);
-         ++index) {
-        const auto& interface = snapshot.network.interfaces[index];
-        rows.push_back(text(interface.name + "  RX " +
-                            format_rate(interface.receive_bytes_per_second) +
-                            "  TX " +
-                            format_rate(interface.transmit_bytes_per_second)));
+    rows.push_back(text("LIVE INTERFACE TRAFFIC  |  RX GREEN  TX RED") |
+                   color(accent_color()) | bold);
+
+    std::size_t shown = 0;
+    for (const auto& interface : snapshot.network.interfaces) {
+        if (interface.virtual_interface || shown >= 3) {
+            continue;
+        }
+
+        const auto receive = history.samples("network-rx:" + interface.name);
+        const auto transmit = history.samples("network-tx:" + interface.name);
+        rows.push_back(hbox({
+            text(interface.name + "  RX ") | color(muted_color()),
+            text(make_sparkline(receive, 12)) | color(success_color()) | bold,
+            text(" " + format_rate(interface.receive_bytes_per_second) +
+                 "  TX ") | color(muted_color()),
+            text(make_sparkline(transmit, 12)) | color(accent_color()) | bold,
+            text(" " + format_rate(interface.transmit_bytes_per_second)) |
+                color(muted_color())
+        }));
+        ++shown;
+    }
+
+    if (shown == 0) {
+        rows.push_back(text("No physical interface counters available") |
+                       color(muted_color()));
     }
 
     for (std::size_t index = 0;
@@ -218,7 +237,9 @@ ftxui::Element render_services_panel(
     Elements rows;
 
     if (snapshot.services.empty()) {
-        rows.push_back(text("No services configured") | color(muted_color()));
+        rows.push_back(text("No enabled service probes") | color(muted_color()));
+        rows.push_back(text("Edit config/services.json and enable an HTTP/HTTPS health endpoint.") |
+                       color(muted_color()));
     }
 
     const auto count = std::min<std::size_t>(snapshot.services.size(), 8);
@@ -469,58 +490,131 @@ ftxui::Element render_agents_panel(
     bool ai_enabled) {
     using namespace ftxui;
     Elements rows;
-    const auto counts = core::count_findings(snapshot.findings);
+    const auto total_counts = core::count_findings(snapshot.findings);
 
-    rows.push_back(text("CRITICAL " + std::to_string(counts.critical) +
-                        "  |  WARNING " + std::to_string(counts.warning) +
-                        "  |  INFO " + std::to_string(counts.info)) |
-                   color(text_color()) | bold);
+    auto counts_for_source = [&snapshot](const std::string& source) {
+        core::FindingCounts counts;
+        for (const auto& finding : snapshot.findings) {
+            if (finding.source != source) {
+                continue;
+            }
+            switch (finding.severity) {
+                case agents::FindingSeverity::info:
+                    ++counts.info;
+                    break;
+                case agents::FindingSeverity::warning:
+                    ++counts.warning;
+                    break;
+                case agents::FindingSeverity::critical:
+                    ++counts.critical;
+                    break;
+            }
+        }
+        return counts;
+    };
 
-    const auto finding_count = std::min<std::size_t>(
-        snapshot.findings.size(), 3);
-    for (std::size_t index = 0; index < finding_count; ++index) {
-        const auto& finding = snapshot.findings[index];
-        rows.push_back(text(format_severity(finding.severity) + "  " +
-                            finding.title) |
-                       color(severity_color(finding.severity)));
+    auto status_for_counts = [](const core::FindingCounts& counts) {
+        if (counts.critical > 0) {
+            return std::pair<std::string, Color>{
+                "CRIT " + std::to_string(counts.critical), critical_color()};
+        }
+        if (counts.warning > 0) {
+            return std::pair<std::string, Color>{
+                "WARN " + std::to_string(counts.warning), warning_color()};
+        }
+        if (counts.info > 0) {
+            return std::pair<std::string, Color>{
+                "INFO " + std::to_string(counts.info), muted_color()};
+        }
+        return std::pair<std::string, Color>{"OK", success_color()};
+    };
+
+    auto agent_title = [](const std::string& name) {
+        if (name == "system-health") return std::string{"SYSTEM"};
+        if (name == "service-health") return std::string{"SERVICES"};
+        if (name == "storage-health") return std::string{"STORAGE"};
+        if (name == "network-health") return std::string{"NETWORK"};
+        if (name == "docker-health") return std::string{"DOCKER"};
+        return std::string{"AGENT "} + name;
+    };
+
+    auto make_agent_tile = [](const std::string& title,
+                              const std::string& status,
+                              Color status_color) {
+        return hbox({
+            text(" " + title + " ") | color(accent_color()) | bold,
+            text(status + " ") | color(status_color) | bold
+        }) | border | color(panel_border_color()) | flex;
+    };
+
+    rows.push_back(text("REGISTERED AGENTS  " +
+                        std::to_string(snapshot.registered_agents.size()) +
+                        "  |  LAST CHECK  " + event_time(snapshot.observed_at)) |
+                   color(muted_color()));
+
+    Elements tile_row;
+    for (const auto& name : snapshot.registered_agents) {
+        const auto counts = counts_for_source(name);
+        auto [status, status_color] = status_for_counts(counts);
+
+        if (name == "service-health" && snapshot.services.empty()) {
+            status = "NO TARGETS";
+            status_color = muted_color();
+        } else if (name == "storage-health" && snapshot.storage.mounts.empty()) {
+            status = "NO DATA";
+            status_color = warning_color();
+        } else if (name == "network-health" &&
+                   snapshot.network.interfaces.empty()) {
+            status = "NO DATA";
+            status_color = warning_color();
+        } else if (name == "docker-health" &&
+                   !snapshot.docker_monitoring_enabled) {
+            status = "DISABLED";
+            status_color = muted_color();
+        }
+
+        tile_row.push_back(make_agent_tile(agent_title(name), status, status_color));
+        if (tile_row.size() == 3) {
+            rows.push_back(hbox(std::move(tile_row)));
+            tile_row = Elements{};
+        }
     }
-    if (snapshot.findings.size() > finding_count) {
-        rows.push_back(text("... " +
-            std::to_string(snapshot.findings.size() - finding_count) +
-            " more findings") | color(muted_color()));
+    if (!tile_row.empty()) {
+        rows.push_back(hbox(std::move(tile_row)));
     }
 
-    rows.push_back(text("WATCHDOG PROPOSALS: " +
+    rows.push_back(text("WATCHDOG  ADVISORY ONLY  |  PROPOSALS " +
                         std::to_string(proposals.size()) +
-                        "  |  APPROVAL REQUIRED") |
-                   color(warning_color()));
-    const auto proposal_count = std::min<std::size_t>(proposals.size(), 2);
-    for (std::size_t index = 0; index < proposal_count; ++index) {
-        rows.push_back(text("-> " + proposals[index].title) |
-                       color(muted_color()));
-    }
-    rows.push_back(separator());
-
+                        "  |  USER APPROVAL REQUIRED") |
+                   color(proposals.empty() ? muted_color() : warning_color()));
     if (!ai_enabled) {
-        rows.push_back(text("LOCAL AI: DISABLED") | color(muted_color()));
+        rows.push_back(text("LOCAL AI  DISABLED") | color(muted_color()));
     } else if (ai_summary.success) {
         std::string summary = ai_summary.summary;
-        if (summary.size() > 320) {
-            summary.resize(320);
+        if (summary.size() > 240) {
+            summary.resize(240);
             summary += "...";
         }
-        rows.push_back(text("LOCAL AI SUMMARY") | color(success_color()) | bold);
+        rows.push_back(text("LOCAL AI  SUMMARY AVAILABLE") |
+                       color(success_color()) | bold);
         rows.push_back(paragraph(summary));
     } else if (!ai_summary.error.empty()) {
-        rows.push_back(text("LOCAL AI: " + ai_summary.error) |
+        rows.push_back(text("LOCAL AI  ERROR: " + ai_summary.error) |
                        color(warning_color()));
     } else {
-        rows.push_back(text("LOCAL AI: PRESS A TO SUMMARIZE WITH OLLAMA") |
+        rows.push_back(text("LOCAL AI  READY  |  PRESS A FOR A MANUAL SUMMARY") |
                        color(muted_color()));
     }
 
-    return make_panel("AGENTS & WATCHDOG", std::move(rows));
+    rows.push_back(text("FINDINGS  CRITICAL " + std::to_string(total_counts.critical) +
+                        "  |  WARNING " + std::to_string(total_counts.warning) +
+                        "  |  INFO " + std::to_string(total_counts.info)) |
+                   color(text_color()) | bold);
+
+    return make_panel("AGENT STATUS", std::move(rows));
 }
+
+
 
 
 }
