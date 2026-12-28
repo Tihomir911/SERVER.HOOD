@@ -1,0 +1,37 @@
+#include "serverhood/agents/network_health_agent.hpp"
+
+#include <cassert>
+#include <string>
+
+int main() {
+    using namespace serverhood::agents;
+    using namespace serverhood::collectors;
+
+    NetworkHealthAgent agent;
+
+    NetworkSnapshot baseline;
+    baseline.interfaces.push_back(NetworkInterfaceMetrics{
+        "enp1s0", 100, 200, std::nullopt, std::nullopt});
+    baseline.addresses.push_back(NetworkAddressMetrics{
+        "enp1s0", "192.0.2.10", "IPv4"});
+
+    const auto initial = agent.analyze(baseline);
+    assert(initial.empty());
+
+    NetworkSnapshot changed;
+    changed.interfaces.push_back(NetworkInterfaceMetrics{
+        "enp1s0", 250, 400, std::nullopt, std::nullopt});
+    changed.addresses.push_back(NetworkAddressMetrics{
+        "enp1s0", "192.0.2.11", "IPv4"});
+
+    const auto findings = agent.analyze(changed);
+    assert(findings.size() == 2);
+    assert(findings[0].severity == FindingSeverity::warning);
+    assert(findings[1].severity == FindingSeverity::info);
+
+    NetworkSnapshot missing;
+    const auto disappeared = agent.analyze(missing);
+    assert(disappeared.size() == 1);
+    assert(disappeared.front().title.find("disappeared") != std::string::npos);
+    return 0;
+}
