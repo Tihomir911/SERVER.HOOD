@@ -65,6 +65,15 @@ Initial agents are deterministic and locally testable:
 
 An agent does not execute shell commands or change host configuration.
 
+#### Registering an additional agent
+
+A C++ extension can be registered through
+`DashboardController::add_agent(const agents::Agent&)`. The agent instance
+must outlive the controller because the coordinator stores a non-owning
+reference. Keep `name()` stable and use the same value in each finding's
+`source` field. The Agents page builds a separate status tile for every
+registered agent and groups its findings by that source name.
+
 ### AI analysis providers
 
 An optional AI provider can summarize findings on explicit user request. The current Ollama adapter is disabled by default, accepts only loopback endpoints and receives agent findings rather than raw host inventory. Its output is advisory and never controls monitoring or recovery actions.
