@@ -8,7 +8,7 @@ int main() {
     using serverhood::collectors::LinuxStorageCollector;
 
     const LinuxStorageCollector collector;
-    const auto snapshot = collector.collect({"/", "/path/that/does/not/exist"});
+    const auto snapshot = collector.collect({"/", "/path/that/does/not/exist"}, false);
     assert(snapshot.mounts.size() == 1);
     assert(snapshot.mounts.front().path == "/");
     assert(snapshot.mounts.front().total_bytes > 0);
@@ -16,7 +16,7 @@ int main() {
            snapshot.mounts.front().total_bytes);
     assert(snapshot.errors.size() == 1);
 
-    const auto empty_path = collector.collect({""});
+    const auto empty_path = collector.collect({""}, false);
     assert(empty_path.mounts.empty());
     assert(!empty_path.errors.empty());
     return 0;
