@@ -20,6 +20,7 @@ class DashboardController {
 public:
     DashboardController();
 
+    void add_agent(const agents::Agent& agent);
     void refresh();
     [[nodiscard]] ai::AIAnalysisResult request_ai_summary();
 
