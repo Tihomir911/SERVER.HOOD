@@ -52,6 +52,7 @@ void configure_socket_request(
     curl_write_callback callback) {
     curl_easy_setopt(handle, CURLOPT_URL, "http://localhost/");
     curl_easy_setopt(handle, CURLOPT_UNIX_SOCKET_PATH, socket_path.c_str());
+    curl_easy_setopt(handle, CURLOPT_NOPROXY, "*");
     curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT_MS, timeout_ms);
     curl_easy_setopt(handle, CURLOPT_TIMEOUT_MS, timeout_ms);
     curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 0L);
