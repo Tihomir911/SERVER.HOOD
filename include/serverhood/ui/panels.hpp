@@ -21,6 +21,7 @@ namespace serverhood::ui {
     std::size_t selected_mount);
 [[nodiscard]] ftxui::Element render_network_panel(
     const core::MonitoringSnapshot& snapshot,
+    const core::MetricsHistory& history,
     std::size_t selected_address);
 [[nodiscard]] ftxui::Element render_services_panel(
     const core::MonitoringSnapshot& snapshot);
