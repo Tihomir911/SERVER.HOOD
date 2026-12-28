@@ -26,5 +26,15 @@ int main() {
     };
     assert(agent.analyze(healthy, true).empty());
 
+    DockerDaemonMetrics container_list_failed{
+        .reachable = true,
+        .response = "OK",
+        .error = "HTTP 403",
+    };
+    const auto list_findings = agent.analyze(container_list_failed, true);
+    assert(list_findings.size() == 1);
+    assert(list_findings.front().id == "docker.container-list.unavailable");
+    assert(list_findings.front().severity == FindingSeverity::warning);
+
     return 0;
 }
