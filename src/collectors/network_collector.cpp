@@ -66,6 +66,17 @@ void collect_local_addresses(NetworkSnapshot& snapshot) {
     }
 
     ::freeifaddrs(interfaces);
+    std::sort(snapshot.addresses.begin(), snapshot.addresses.end(),
+              [](const NetworkAddressMetrics& left,
+                 const NetworkAddressMetrics& right) {
+                  if (left.family != right.family) {
+                      return left.family == "IPv4";
+                  }
+                  if (left.interface != right.interface) {
+                      return left.interface < right.interface;
+                  }
+                  return left.address < right.address;
+              });
 }
 
 }
