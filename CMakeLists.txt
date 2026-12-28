@@ -117,6 +117,34 @@ if(BUILD_TESTING)
     )
     add_test(NAME formatters COMMAND formatters-test)
 
+    add_executable(host-collector-test
+        tests/host_collector_test.cpp
+        src/collectors/host_collector.cpp
+    )
+    target_include_directories(host-collector-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_compile_options(host-collector-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME host-collector COMMAND host-collector-test)
+
+    add_executable(ollama-provider-test
+        tests/ollama_provider_test.cpp
+        src/ai/ollama_provider.cpp
+    )
+    target_include_directories(ollama-provider-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_link_libraries(ollama-provider-test PRIVATE
+        CURL::libcurl
+        nlohmann_json::nlohmann_json
+    )
+    target_compile_options(ollama-provider-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME ollama-provider COMMAND ollama-provider-test)
+
     add_executable(event-log-test
         tests/event_log_test.cpp
         src/core/event_log.cpp
