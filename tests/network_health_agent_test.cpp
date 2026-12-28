@@ -23,6 +23,13 @@ int main() {
     const auto initial = agent.analyze(baseline);
     assert(initial.empty());
 
+    NetworkSnapshot failed_sample;
+    failed_sample.errors.push_back("Unable to read interface counters");
+    const auto collection_failure = agent.analyze(failed_sample);
+    assert(collection_failure.size() == 1);
+    assert(collection_failure.front().id.starts_with(
+        "network.collection.error:"));
+
     NetworkSnapshot changed;
     changed.interfaces.push_back(NetworkInterfaceMetrics{
         "enp1s0", 250, 400, std::nullopt, std::nullopt});
