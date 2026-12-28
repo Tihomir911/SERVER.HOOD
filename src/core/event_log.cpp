@@ -169,7 +169,7 @@ void EventLog::persist(const EventRecord& event) {
 
     const int descriptor = ::open(
         path.c_str(),
-        O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC | O_NOFOLLOW,
+        O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK,
         S_IRUSR | S_IWUSR);
     if (descriptor < 0) {
         persistence_error_ =
