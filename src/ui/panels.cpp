@@ -178,8 +178,9 @@ ftxui::Element render_network_panel(
             const auto& address = snapshot.network.addresses[index];
             const bool is_selected = index == selected;
             auto line = text(std::string(is_selected ? "> " : "  ") +
-                             address.interface + "  " + address.family +
-                             "  " + address.address);
+                             address.interface +
+                             (address.virtual_interface ? " [virtual]" : "") +
+                             "  " + address.family + "  " + address.address);
             line = is_selected
                 ? line | color(accent_color()) | bold
                 : line | color(text_color());
