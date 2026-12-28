@@ -1,16 +1,81 @@
 #include "serverhood/collectors/network_collector.hpp"
 
+#include <arpa/inet.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <sys/socket.h>
+
 #include <utility>
 #include <fstream>
 #include <sstream>
+#include <set>
+#include <string>
+#include <cstring>
 
 namespace serverhood::collectors {
+namespace {
+
+void collect_local_addresses(NetworkSnapshot& snapshot) {
+    struct ifaddrs* interfaces = nullptr;
+    if (::getifaddrs(&interfaces) != 0) {
+        snapshot.errors.emplace_back("Unable to enumerate local IP addresses");
+        return;
+    }
+
+    std::set<std::string> seen;
+    for (const auto* current = interfaces; current != nullptr;
+         current = current->ifa_next) {
+        if (current->ifa_addr == nullptr || current->ifa_name == nullptr ||
+            (current->ifa_flags & IFF_UP) == 0 ||
+            (current->ifa_flags & IFF_LOOPBACK) != 0) {
+            continue;
+        }
+
+        const int family = current->ifa_addr->sa_family;
+        if (family != AF_INET && family != AF_INET6) {
+            continue;
+        }
+
+        char address[INET6_ADDRSTRLEN]{};
+        const void* source = nullptr;
+        if (family == AF_INET) {
+            source = &reinterpret_cast<const sockaddr_in*>(
+                current->ifa_addr)->sin_addr;
+        } else {
+            source = &reinterpret_cast<const sockaddr_in6*>(
+                current->ifa_addr)->sin6_addr;
+        }
+
+        if (::inet_ntop(family, source, address, sizeof(address)) == nullptr) {
+            continue;
+        }
+
+        std::string value{address};
+        if (family == AF_INET6 && value.starts_with("fe80:")) {
+            value += "%" + std::string{current->ifa_name};
+        }
+
+        const std::string key =
+            std::string{current->ifa_name} + "|" + value;
+        if (!seen.insert(key).second) {
+            continue;
+        }
+
+        snapshot.addresses.push_back(NetworkAddressMetrics{
+            current->ifa_name, value, family == AF_INET ? "IPv4" : "IPv6"});
+    }
+
+    ::freeifaddrs(interfaces);
+}
+
+}
 
 NetworkSnapshot LinuxNetworkCollector::collect(std::string_view interface) {
     NetworkSnapshot snapshot;
     std::ifstream input{"/proc/net/dev"};
     if (!input) {
         snapshot.errors.emplace_back("Unable to read /proc/net/dev");
+        collect_local_addresses(snapshot);
         return snapshot;
     }
 
@@ -44,7 +109,8 @@ NetworkSnapshot LinuxNetworkCollector::collect(std::string_view interface) {
         if (!(counters >> received >> ignored >> ignored >> ignored
                        >> ignored >> ignored >> ignored >> ignored
                        >> transmitted)) {
-            snapshot.errors.emplace_back("Unable to parse counters for interface: " + name);
+            snapshot.errors.emplace_back(
+                "Unable to parse counters for interface: " + name);
             continue;
         }
 
@@ -78,6 +144,7 @@ NetworkSnapshot LinuxNetworkCollector::collect(std::string_view interface) {
             "Network interface was not found: " + std::string{interface});
     }
 
+    collect_local_addresses(snapshot);
     return snapshot;
 }
 
