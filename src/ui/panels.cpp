@@ -27,11 +27,6 @@ Element make_panel(const std::string& title, Elements rows) {
            border | color(panel_border_color());
 }
 
-Element metric_line(const std::string& label, double value) {
-    const auto meter = make_meter(value);
-    return text(label + "  " + format_percent(value) + "  " + meter);
-}
-
 Color severity_color(agents::FindingSeverity severity) {
     switch (severity) {
         case agents::FindingSeverity::info:
@@ -74,7 +69,8 @@ ftxui::Element render_overview_panel(
                         " / " + format_bytes(snapshot.system.memory.total_bytes) +
                         "    UPTIME  " +
                         format_duration(std::chrono::seconds{
-                            snapshot.host.uptime_seconds})));
+                            static_cast<std::chrono::seconds::rep>(
+                                snapshot.host.uptime_seconds)})));
     std::string addresses;
     std::size_t shown_addresses = 0;
     for (const auto& address : snapshot.network.addresses) {
