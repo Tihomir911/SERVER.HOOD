@@ -63,39 +63,38 @@ ftxui::Element render_overview_panel(
     using namespace ftxui;
     Elements rows;
 
-    rows.push_back(text("HOST  " + snapshot.host.hostname) |
+    rows.push_back(text("HOST  " + snapshot.host.hostname +
+                        "  USER  " + snapshot.host.username) |
                    color(text_color()) | bold);
-    rows.push_back(text("USER  " + snapshot.host.username +
+    const auto cpu = snapshot.system.cpu.usage_percent.has_value()
+        ? format_percent(*snapshot.system.cpu.usage_percent) : "n/a";
+    rows.push_back(text("CPU  " + cpu + "    MEMORY  " +
+                        format_percent(snapshot.system.memory.usage_percent)));
+    rows.push_back(text("RAM  " + format_bytes(snapshot.system.memory.used_bytes) +
+                        " / " + format_bytes(snapshot.system.memory.total_bytes) +
                         "    UPTIME  " +
                         format_duration(std::chrono::seconds{
-                            snapshot.host.uptime_seconds})) |
-                   color(muted_color()));
-
-    if (snapshot.system.cpu.usage_percent.has_value()) {
-        rows.push_back(metric_line("CPU", *snapshot.system.cpu.usage_percent));
-    } else {
-        rows.push_back(text("CPU     waiting for second sample") |
-                       color(muted_color()));
-    }
-
-    rows.push_back(metric_line("MEMORY", snapshot.system.memory.usage_percent));
-    rows.push_back(text("RAM " + format_bytes(snapshot.system.memory.used_bytes) +
-                        " / " + format_bytes(snapshot.system.memory.total_bytes)));
-
-    std::size_t shown = 0;
+                            snapshot.host.uptime_seconds})));
+    std::string addresses;
     for (const auto& address : snapshot.network.addresses) {
-        if (shown >= 4) {
+        if (address.family != "IPv4") {
+            continue;
+        }
+        if (!addresses.empty()) {
+            addresses += "  ";
+        }
+        addresses += address.address;
+        if (addresses.size() > 54) {
             break;
         }
-        rows.push_back(text("IP  " + address.interface + "  " +
-                            address.address + "  " + address.family) |
-                       color(success_color()));
-        ++shown;
     }
-    if (shown == 0) {
-        rows.push_back(text("No active local IP addresses detected") |
-                       color(warning_color()));
+    if (addresses.empty() && !snapshot.network.addresses.empty()) {
+        addresses = snapshot.network.addresses.front().address;
     }
+    if (addresses.empty()) {
+        addresses = "unavailable";
+    }
+    rows.push_back(text("LOCAL IP  " + addresses) | color(success_color()));
 
     return make_panel("HOST OVERVIEW", std::move(rows));
 }
@@ -112,12 +111,13 @@ ftxui::Element render_storage_panel(
     if (total == 0) {
         rows.push_back(text("No mounted filesystems available") |
                        color(muted_color()));
-    }
-
-    if (total > 0) {
+    } else {
         const auto selected = std::min(selected_mount, total - 1);
-        const auto start = selected > 3 ? selected - 3 : 0;
-        const auto end = std::min(total, start + 8);
+        const auto proposed_start = selected > 2 ? selected - 2 : 0;
+        const auto start = total > 5
+            ? std::min(proposed_start, total - 5) : 0;
+        const auto end = std::min(total, start + 5);
+
         rows.push_back(text("MOUNT " + std::to_string(selected + 1) +
                             " / " + std::to_string(total)) |
                        color(accent_color()));
@@ -125,35 +125,32 @@ ftxui::Element render_storage_panel(
         for (std::size_t index = start; index < end; ++index) {
             const auto& mount = snapshot.storage.mounts[index];
             const bool is_selected = index == selected;
-            auto path_line = text(std::string(is_selected ? "> " : "  ") +
-                                  mount.path + "  " +
-                                  format_percent(mount.usage_percent));
-            path_line = is_selected
-                ? path_line | color(accent_color()) | bold
-                : path_line | color(text_color());
-            rows.push_back(path_line);
-            rows.push_back(text("   " + mount.source + "  [" +
-                                mount.filesystem + "]  " +
-                                format_bytes(mount.available_bytes) + " free / " +
-                                format_bytes(mount.total_bytes)) |
-                           color(muted_color()));
-            rows.push_back(text("   " + make_meter(mount.usage_percent, 22)) |
-                           color(mount.usage_percent >= 90.0
-                                     ? critical_color()
-                                     : text_color()));
-            if (is_selected) {
-                rows.push_back(text("   COPY: " + make_cd_command(mount.path)) |
-                               color(success_color()));
-            }
+            auto line = text(std::string(is_selected ? "> " : "  ") +
+                             mount.path + "  " +
+                             format_percent(mount.usage_percent) + "  " +
+                             format_bytes(mount.available_bytes) + " free");
+            line = is_selected
+                ? line | color(accent_color()) | bold
+                : line | color(text_color());
+            rows.push_back(line);
         }
-        if (end < total) {
-            rows.push_back(text("... use J/K to view more mount points") |
-                           color(muted_color()));
-        }
+
+        const auto& mount = snapshot.storage.mounts[selected];
+        rows.push_back(separator());
+        rows.push_back(text("SOURCE  " + mount.source +
+                            "    FS  " + mount.filesystem) |
+                       color(muted_color()));
+        rows.push_back(text("TOTAL  " + format_bytes(mount.total_bytes) +
+                            "    USED  " + format_bytes(mount.used_bytes)));
+        rows.push_back(text("COPY  " + make_cd_command(mount.path)) |
+                       color(success_color()));
     }
 
-    for (const auto& error : snapshot.storage.errors) {
-        rows.push_back(text("WARN  " + error) | color(warning_color()));
+    for (std::size_t index = 0;
+         index < std::min<std::size_t>(snapshot.storage.errors.size(), 2);
+         ++index) {
+        rows.push_back(text("WARN  " + snapshot.storage.errors[index]) |
+                       color(warning_color()));
     }
     return make_panel("MOUNTED STORAGE", std::move(rows));
 }
@@ -170,36 +167,48 @@ ftxui::Element render_network_panel(
     if (total == 0) {
         rows.push_back(text("No active local IP addresses detected") |
                        color(warning_color()));
-    }
+    } else {
+        const auto selected = std::min(selected_address, total - 1);
+        const auto proposed_start = selected > 2 ? selected - 2 : 0;
+        const auto start = total > 5
+            ? std::min(proposed_start, total - 5) : 0;
+        const auto end = std::min(total, start + 5);
 
-    for (std::size_t index = 0; index < total; ++index) {
-        const auto& address = snapshot.network.addresses[index];
-        const bool selected = index == selected_address;
-        auto address_line = text(std::string(selected ? "> " : "  ") +
-                                 address.interface + "  " + address.family +
-                                 "  " + address.address);
-        address_line = selected
-            ? address_line | color(accent_color()) | bold
-            : address_line | color(text_color());
-        rows.push_back(address_line);
-        if (selected) {
-            rows.push_back(text("   COPY: " + make_ssh_command(
-                snapshot.host.username, address.address)) |
-                color(success_color()));
+        for (std::size_t index = start; index < end; ++index) {
+            const auto& address = snapshot.network.addresses[index];
+            const bool is_selected = index == selected;
+            auto line = text(std::string(is_selected ? "> " : "  ") +
+                             address.interface + "  " + address.family +
+                             "  " + address.address);
+            line = is_selected
+                ? line | color(accent_color()) | bold
+                : line | color(text_color());
+            rows.push_back(line);
         }
+
+        const auto& address = snapshot.network.addresses[selected];
+        rows.push_back(text("COPY  " + make_ssh_command(
+            snapshot.host.username, address.address)) |
+            color(success_color()));
     }
 
     rows.push_back(separator());
     rows.push_back(text("INTERFACE TRAFFIC") | color(accent_color()) | bold);
-    for (const auto& interface : snapshot.network.interfaces) {
+    for (std::size_t index = 0;
+         index < std::min<std::size_t>(snapshot.network.interfaces.size(), 3);
+         ++index) {
+        const auto& interface = snapshot.network.interfaces[index];
         rows.push_back(text(interface.name + "  RX " +
                             format_rate(interface.receive_bytes_per_second) +
                             "  TX " +
                             format_rate(interface.transmit_bytes_per_second)));
     }
 
-    for (const auto& error : snapshot.network.errors) {
-        rows.push_back(text("WARN  " + error) | color(warning_color()));
+    for (std::size_t index = 0;
+         index < std::min<std::size_t>(snapshot.network.errors.size(), 2);
+         ++index) {
+        rows.push_back(text("WARN  " + snapshot.network.errors[index]) |
+                       color(warning_color()));
     }
     return make_panel("NETWORK & SSH", std::move(rows));
 }
@@ -213,22 +222,26 @@ ftxui::Element render_services_panel(
         rows.push_back(text("No services configured") | color(muted_color()));
     }
 
-    for (const auto& service : snapshot.services) {
+    const auto count = std::min<std::size_t>(snapshot.services.size(), 8);
+    for (std::size_t index = 0; index < count; ++index) {
+        const auto& service = snapshot.services[index];
         const bool healthy = service.reachable && service.healthy;
-        const auto label = healthy ? "UP  " : "DOWN";
-        const auto status_color = healthy ? success_color() : critical_color();
         rows.push_back(hbox({
-            text(label) | color(status_color) | bold,
+            text(healthy ? "UP  " : "DOWN") |
+                color(healthy ? success_color() : critical_color()) | bold,
             text("  " + service.name),
+            text("  HTTP " + std::to_string(service.http_status) +
+                 "  " + std::to_string(service.response_time.count()) + " ms") |
+                color(muted_color())
         }));
-        rows.push_back(text("  HTTP " + std::to_string(service.http_status) +
-                            "  " +
-                            std::to_string(service.response_time.count()) +
-                            " ms") | color(muted_color()));
         if (!service.error.empty()) {
             rows.push_back(text("  " + service.error) | color(warning_color()));
         }
-        rows.push_back(separator());
+    }
+    if (snapshot.services.size() > count) {
+        rows.push_back(text("... " +
+            std::to_string(snapshot.services.size() - count) +
+            " more services") | color(muted_color()));
     }
 
     return make_panel("SERVICE HEALTH", std::move(rows));
@@ -243,21 +256,25 @@ ftxui::Element render_docker_panel(
         rows.push_back(text("Monitoring disabled in local configuration") |
                        color(muted_color()));
     } else if (snapshot.docker.reachable) {
-        rows.push_back(text("DAEMON ONLINE") | color(success_color()) | bold);
-        rows.push_back(text("Response: " + snapshot.docker.response) |
-                       color(muted_color()));
-        rows.push_back(text("CONTAINERS: " +
+        rows.push_back(text("DAEMON ONLINE  |  CONTAINERS: " +
                             std::to_string(snapshot.docker.containers.size())) |
-                       color(accent_color()) | bold);
+                       color(success_color()) | bold);
 
-        for (const auto& container : snapshot.docker.containers) {
+        const auto count = std::min<std::size_t>(
+            snapshot.docker.containers.size(), 7);
+        for (std::size_t index = 0; index < count; ++index) {
+            const auto& container = snapshot.docker.containers[index];
             const bool running = container.state == "running";
             rows.push_back(text(std::string(running ? "● " : "○ ") +
                                 container.name + "  [" + container.state + "]") |
                            color(running ? success_color() : warning_color()));
             rows.push_back(text("  " + container.image + "  " +
                                 container.status) | color(muted_color()));
-            rows.push_back(text("  ID " + container.id) | color(muted_color()));
+        }
+        if (snapshot.docker.containers.size() > count) {
+            rows.push_back(text("... " +
+                std::to_string(snapshot.docker.containers.size() - count) +
+                " more containers") | color(muted_color()));
         }
         if (!snapshot.docker.error.empty()) {
             rows.push_back(text(snapshot.docker.error) | color(warning_color()));
@@ -285,17 +302,20 @@ ftxui::Element render_findings_panel(
     rows.push_back(text("INFO      " + std::to_string(counts.info)) |
                    color(muted_color()));
 
-    for (const auto& finding : snapshot.findings) {
+    const auto count = std::min<std::size_t>(snapshot.findings.size(), 5);
+    for (std::size_t index = 0; index < count; ++index) {
+        const auto& finding = snapshot.findings[index];
         rows.push_back(text(format_severity(finding.severity) + "  " +
                             finding.title) |
                        color(severity_color(finding.severity)));
         rows.push_back(text("  " + finding.description) |
                        color(muted_color()));
-        if (!finding.recommendation.empty()) {
-            rows.push_back(text("  -> " + finding.recommendation));
-        }
     }
-
+    if (snapshot.findings.size() > count) {
+        rows.push_back(text("... " +
+            std::to_string(snapshot.findings.size() - count) +
+            " more findings") | color(muted_color()));
+    }
     if (snapshot.findings.empty()) {
         rows.push_back(text("No active findings") | color(success_color()));
     }
@@ -324,7 +344,7 @@ ftxui::Element render_errors_panel(
 
 ftxui::Element render_history_panel(
     const core::MetricsHistory& history,
-    const core::MonitoringSnapshot& snapshot) {
+    const core::MonitoringSnapshot&) {
     using namespace ftxui;
     Elements rows;
     const auto cpu = history.samples("cpu");
@@ -336,22 +356,6 @@ ftxui::Element render_history_panel(
     rows.push_back(text("MEMORY  " + make_sparkline(memory) +
                         (memory.empty() ? "" : "  " +
                             format_percent(memory.back().value))));
-
-    std::size_t shown = 0;
-    for (const auto& interface : snapshot.network.interfaces) {
-        if (shown >= 4) {
-            break;
-        }
-        const auto rx = history.samples("network-rx:" + interface.name);
-        const auto tx = history.samples("network-tx:" + interface.name);
-        if (!rx.empty()) {
-            rows.push_back(text(interface.name + " RX  " + make_sparkline(rx)));
-        }
-        if (!tx.empty()) {
-            rows.push_back(text(interface.name + " TX  " + make_sparkline(tx)));
-        }
-        ++shown;
-    }
 
     return make_panel("LIVE METRIC HISTORY", std::move(rows));
 }
@@ -389,18 +393,23 @@ ftxui::Element render_watchdog_panel(
                        color(success_color()));
     }
 
-    for (const auto& proposal : proposals) {
+    const auto count = std::min<std::size_t>(proposals.size(), 4);
+    for (std::size_t index = 0; index < count; ++index) {
+        const auto& proposal = proposals[index];
         rows.push_back(text(format_severity(proposal.severity) + "  " +
                             proposal.title) |
                        color(severity_color(proposal.severity)));
         rows.push_back(text("  " + proposal.recommendation));
         rows.push_back(text("  USER APPROVAL REQUIRED") |
                        color(warning_color()));
-        rows.push_back(separator());
+    }
+    if (proposals.size() > count) {
+        rows.push_back(text("... " +
+            std::to_string(proposals.size() - count) +
+            " more proposals") | color(muted_color()));
     }
     return make_panel("WATCHDOG PROPOSALS", std::move(rows));
 }
-
 
 ftxui::Element render_ai_summary_panel(
     const ai::AIAnalysisResult& summary,
