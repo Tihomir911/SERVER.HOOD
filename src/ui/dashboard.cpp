@@ -5,11 +5,59 @@
 
 #include <ftxui/dom/elements.hpp>
 
+#include <array>
+#include <string>
+
 namespace serverhood::ui {
+namespace {
+
+using namespace ftxui;
+
+std::string page_name(DashboardPage page) {
+    switch (page) {
+        case DashboardPage::overview: return "OVERVIEW";
+        case DashboardPage::storage: return "STORAGE";
+        case DashboardPage::network: return "NETWORK";
+        case DashboardPage::services: return "SERVICES";
+        case DashboardPage::docker: return "DOCKER";
+        case DashboardPage::agents: return "AGENTS";
+        case DashboardPage::events: return "EVENTS";
+    }
+    return "OVERVIEW";
+}
+
+Element render_navigation(DashboardPage selected) {
+    static constexpr std::array<const char*, 7> labels{
+        "1 OVERVIEW", "2 STORAGE", "3 NETWORK", "4 SERVICES",
+        "5 DOCKER", "6 AGENTS", "7 EVENTS"
+    };
+
+    Elements tabs;
+    for (std::size_t index = 0; index < labels.size(); ++index) {
+        const auto page = static_cast<DashboardPage>(index);
+        auto tab = text(std::string{" "} + labels[index] + " ");
+        if (page == selected) {
+            tab = tab | color(accent_color()) | bold | inverted;
+        } else {
+            tab = tab | color(muted_color());
+        }
+        tabs.push_back(tab);
+    }
+    return hbox(std::move(tabs));
+}
+
+}
 
 ftxui::Element render_dashboard(
     const core::MonitoringSnapshot& snapshot,
-    const std::vector<std::string>& config_errors) {
+    const std::vector<std::string>& config_errors,
+    const core::MetricsHistory& history,
+    const core::EventLog& event_log,
+    const std::vector<agents::WatchdogProposal>& watchdog_proposals,
+    DashboardPage page,
+    std::size_t selected_mount,
+    std::size_t selected_address,
+    const std::string& status_message) {
     using namespace ftxui;
 
     const auto header = vbox({
@@ -29,25 +77,60 @@ ftxui::Element render_dashboard(
             color(text_color()) | bold,
     });
 
+    Element content;
+    switch (page) {
+        case DashboardPage::overview:
+            content = vbox({
+                render_overview_panel(snapshot),
+                hbox({
+                    render_history_panel(history) | flex,
+                    render_findings_panel(snapshot) | flex,
+                }),
+                hbox({
+                    render_docker_panel(snapshot) | flex,
+                    render_services_panel(snapshot) | flex,
+                }),
+                render_errors_panel(snapshot, config_errors),
+            });
+            break;
+        case DashboardPage::storage:
+            content = render_storage_panel(snapshot, selected_mount);
+            break;
+        case DashboardPage::network:
+            content = render_network_panel(snapshot, selected_address);
+            break;
+        case DashboardPage::services:
+            content = render_services_panel(snapshot);
+            break;
+        case DashboardPage::docker:
+            content = render_docker_panel(snapshot);
+            break;
+        case DashboardPage::agents:
+            content = vbox({
+                render_findings_panel(snapshot),
+                render_watchdog_panel(watchdog_proposals),
+            });
+            break;
+        case DashboardPage::events:
+            content = render_events_panel(event_log);
+            break;
+    }
+
     return vbox({
                header,
                separator(),
-               hbox({
-                   render_overview_panel(snapshot) | flex,
-                   render_docker_panel(snapshot) | flex,
-               }),
-               hbox({
-                   render_storage_panel(snapshot) | flex,
-                   render_network_panel(snapshot) | flex,
-               }),
-               hbox({
-                   render_services_panel(snapshot) | flex,
-                   render_findings_panel(snapshot) | flex,
-               }),
-               render_errors_panel(snapshot, config_errors),
+               render_navigation(page),
                separator(),
-               text("SERVER.HOOD  |  [Q] QUIT  [R] REFRESH") |
+               text(page_name(page) + "  |  HOST " + snapshot.host.hostname) |
                    color(muted_color()),
+               content | flex,
+               separator(),
+               text(status_message.empty()
+                        ? "J/K SELECT  C COPY  R REFRESH  Q QUIT"
+                        : status_message) |
+                   color(status_message.empty()
+                             ? muted_color()
+                             : success_color()),
            }) |
            border | color(panel_border_color());
 }
