@@ -37,4 +37,17 @@ std::size_t AgentCoordinator::agent_count() const noexcept {
     return agents_.size();
 }
 
+std::vector<std::string> AgentCoordinator::registered_agent_names() const {
+    std::vector<std::string> names;
+    names.reserve(agents_.size());
+
+    for (const Agent* agent : agents_) {
+        if (agent != nullptr) {
+            names.emplace_back(agent->name());
+        }
+    }
+
+    return names;
+}
+
 }
