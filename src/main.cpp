@@ -1,4 +1,5 @@
 #include "serverhood/core/dashboard_controller.hpp"
+#include "serverhood/ui/clipboard.hpp"
 #include "serverhood/ui/dashboard.hpp"
 
 #include <ftxui/component/component.hpp>
@@ -8,18 +9,33 @@
 #include <chrono>
 #include <stop_token>
 #include <thread>
+#include <string>
 
 int main() {
     using namespace std::chrono_literals;
     using ftxui::Event;
+    using serverhood::ui::DashboardPage;
 
     serverhood::core::DashboardController controller;
     controller.refresh();
 
     auto screen = ftxui::ScreenInteractive::Fullscreen();
+    DashboardPage page = DashboardPage::overview;
+    std::size_t selected_mount = 0;
+    std::size_t selected_address = 0;
+    std::string status_message;
+
     auto renderer = ftxui::Renderer([&] {
         return serverhood::ui::render_dashboard(
-            controller.snapshot(), controller.config_errors());
+            controller.snapshot(),
+            controller.config_errors(),
+            controller.history(),
+            controller.event_log(),
+            controller.watchdog_proposals(),
+            page,
+            selected_mount,
+            selected_address,
+            status_message);
     });
 
     auto events = ftxui::CatchEvent(renderer, [&](Event event) {
@@ -33,10 +49,88 @@ int main() {
             event == Event::Character('R') ||
             event == Event::Custom) {
             controller.refresh();
+            if (!controller.snapshot().storage.mounts.empty()) {
+                selected_mount = std::min(
+                    selected_mount,
+                    controller.snapshot().storage.mounts.size() - 1);
+            } else {
+                selected_mount = 0;
+            }
+            if (!controller.snapshot().network.addresses.empty()) {
+                selected_address = std::min(
+                    selected_address,
+                    controller.snapshot().network.addresses.size() - 1);
+            } else {
+                selected_address = 0;
+            }
             return true;
         }
 
-        return false;
+        if (event == Event::Character('1')) page = DashboardPage::overview;
+        else if (event == Event::Character('2')) page = DashboardPage::storage;
+        else if (event == Event::Character('3')) page = DashboardPage::network;
+        else if (event == Event::Character('4')) page = DashboardPage::services;
+        else if (event == Event::Character('5')) page = DashboardPage::docker;
+        else if (event == Event::Character('6')) page = DashboardPage::agents;
+        else if (event == Event::Character('7')) page = DashboardPage::events;
+        else if (event == Event::Character('j') ||
+                 event == Event::Character('J')) {
+            if (page == DashboardPage::storage &&
+                selected_mount + 1 < controller.snapshot().storage.mounts.size()) {
+                ++selected_mount;
+            } else if (page == DashboardPage::network &&
+                       selected_address + 1 <
+                           controller.snapshot().network.addresses.size()) {
+                ++selected_address;
+            }
+            return true;
+        } else if (event == Event::Character('k') ||
+                   event == Event::Character('K')) {
+            if (page == DashboardPage::storage && selected_mount > 0) {
+                --selected_mount;
+            } else if (page == DashboardPage::network &&
+                       selected_address > 0) {
+                --selected_address;
+            }
+            return true;
+        } else if (event == Event::Character('c') ||
+                   event == Event::Character('C')) {
+            std::string command;
+            if (page == DashboardPage::storage &&
+                selected_mount < controller.snapshot().storage.mounts.size()) {
+                command = serverhood::ui::make_cd_command(
+                    controller.snapshot().storage.mounts[selected_mount].path);
+            } else if (page == DashboardPage::network &&
+                       selected_address <
+                           controller.snapshot().network.addresses.size()) {
+                command = serverhood::ui::make_ssh_command(
+                    controller.snapshot().host.username,
+                    controller.snapshot().network.addresses[selected_address].address);
+            }
+
+            if (!command.empty() &&
+                serverhood::ui::copy_to_terminal_clipboard(command)) {
+                status_message =
+                    "Clipboard request sent — paste the command in another terminal.";
+                screen.PostEvent(Event::Custom);
+            } else if (!command.empty()) {
+                status_message =
+                    "Clipboard unavailable — copy the visible command manually.";
+            } else {
+                status_message =
+                    "Select a mount point or local IP on page 2 or 3 first.";
+            }
+            return true;
+        }
+
+        status_message.clear();
+        return event == Event::Character('1') ||
+               event == Event::Character('2') ||
+               event == Event::Character('3') ||
+               event == Event::Character('4') ||
+               event == Event::Character('5') ||
+               event == Event::Character('6') ||
+               event == Event::Character('7');
     });
 
     std::jthread refresh_thread([&](std::stop_token stop_token) {
