@@ -6,6 +6,7 @@
 #include <ftxui/component/screen_interactive.hpp>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <stop_token>
@@ -25,6 +26,7 @@ int main() {
     std::size_t selected_mount = 0;
     std::size_t selected_address = 0;
     std::string status_message;
+    std::atomic_bool refresh_pending{false};
 
     auto renderer = ftxui::Renderer([&] {
         return serverhood::ui::render_dashboard(
@@ -48,9 +50,16 @@ int main() {
             return true;
         }
 
+        const bool scheduled_refresh = event == Event::Custom;
         if (event == Event::Character('r') ||
             event == Event::Character('R') ||
-            event == Event::Custom) {
+            scheduled_refresh) {
+            if (scheduled_refresh &&
+                !refresh_pending.load(std::memory_order_acquire)) {
+                return true;
+            }
+
+            refresh_pending.store(true, std::memory_order_release);
             controller.refresh();
             if (!controller.snapshot().storage.mounts.empty()) {
                 selected_mount = std::min(
@@ -66,6 +75,7 @@ int main() {
             } else {
                 selected_address = 0;
             }
+            refresh_pending.store(false, std::memory_order_release);
             return true;
         }
 
@@ -156,7 +166,8 @@ int main() {
                 remaining -= step;
             }
 
-            if (!stop_token.stop_requested()) {
+            if (!stop_token.stop_requested() &&
+                !refresh_pending.exchange(true, std::memory_order_acq_rel)) {
                 screen.PostEvent(Event::Custom);
             }
         }
