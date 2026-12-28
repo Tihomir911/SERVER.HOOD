@@ -103,6 +103,6 @@ Configure health probes in \`config/services.json\`. Only enabled HTTP/HTTPS ser
 
 ## Development status
 
-The core collectors, service probes, health agents, monitoring engine, configuration loader, event history, dashboard pages, clipboard helpers and automatic refresh path are present. The project still requires operator-side testing on the target server, terminal compatibility checks, and operator-side testing on the target server, terminal compatibility checks and additional monitoring refinements.
+The core collectors, service probes, health agents, monitoring engine, configuration loader, event history, dashboard pages, clipboard helpers and automatic refresh path are present. The project still requires operator-side testing on the target server, terminal compatibility checks and additional monitoring refinements.
 
-See [docs/architecture.md](docs/architecture.md), [docs/collectors.md](docs/collectors.md), [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md), [docs/event-log.md](docs/event-log.md) and [docs/ai-provider.md](docs/ai-provider.md).
+See [docs/architecture.md](docs/architecture.md), [docs/collectors.md](docs/collectors.md), [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md), [docs/event-log.md](docs/event-log.md), [docs/ai-provider.md](docs/ai-provider.md) and [docs/server-setup.md](docs/server-setup.md).
