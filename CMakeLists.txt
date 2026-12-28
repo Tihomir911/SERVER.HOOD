@@ -40,6 +40,7 @@ find_package(Threads REQUIRED)
 add_executable(server-hood
     src/main.cpp
     src/core/config_loader.cpp
+    src/ai/ollama_provider.cpp
     src/core/dashboard_controller.cpp
     src/ui/formatters.cpp
     src/ui/panels.cpp
