@@ -48,6 +48,10 @@ int main() {
     coordinator.add_agent(first);
 
     assert(coordinator.agent_count() == 2);
+    const auto names = coordinator.registered_agent_names();
+    assert(names.size() == 2);
+    assert(names[0] == "first");
+    assert(names[1] == "second");
 
     const AgentContext context;
     const auto findings = coordinator.analyze(context);
