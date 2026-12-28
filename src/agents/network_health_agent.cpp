@@ -24,7 +24,9 @@ std::vector<AgentFinding> NetworkHealthAgent::analyze(
             address.family + ":" + address.address);
     }
 
-    if (has_previous_sample_) {
+    const bool sample_valid = snapshot.errors.empty();
+
+    if (has_previous_sample_ && sample_valid) {
         for (const auto& previous : previous_interfaces_) {
             if (!current_interfaces.contains(previous)) {
                 findings.push_back(AgentFinding{
@@ -109,9 +111,11 @@ std::vector<AgentFinding> NetworkHealthAgent::analyze(
         });
     }
 
-    previous_interfaces_ = std::move(current_interfaces);
-    previous_addresses_ = std::move(current_addresses);
-    has_previous_sample_ = true;
+    if (sample_valid) {
+        previous_interfaces_ = std::move(current_interfaces);
+        previous_addresses_ = std::move(current_addresses);
+        has_previous_sample_ = true;
+    }
     return findings;
 }
 
