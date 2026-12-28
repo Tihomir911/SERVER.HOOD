@@ -401,4 +401,35 @@ ftxui::Element render_watchdog_panel(
     return make_panel("WATCHDOG PROPOSALS", std::move(rows));
 }
 
+
+ftxui::Element render_ai_summary_panel(
+    const ai::AIAnalysisResult& summary,
+    bool ai_enabled) {
+    using namespace ftxui;
+    Elements rows;
+
+    if (!ai_enabled) {
+        rows.push_back(text("Local AI is disabled in config/server.json") |
+                       color(muted_color()));
+        rows.push_back(text("Set ai_enabled=true and choose an installed local model.") |
+                       color(muted_color()));
+    } else if (summary.success) {
+        rows.push_back(text("LOCAL OLLAMA SUMMARY") |
+                       color(success_color()) | bold);
+        rows.push_back(paragraph(summary.summary));
+    } else if (!summary.error.empty()) {
+        rows.push_back(text("AI ANALYSIS UNAVAILABLE") |
+                       color(warning_color()) | bold);
+        rows.push_back(text(summary.error));
+    } else {
+        rows.push_back(text("Press A to request a local summary of current findings.") |
+                       color(muted_color()));
+        rows.push_back(text("Only loopback Ollama endpoints are accepted.") |
+                       color(muted_color()));
+    }
+
+    return make_panel("OPTIONAL LOCAL AI ANALYSIS", std::move(rows));
+}
+
+
 }
