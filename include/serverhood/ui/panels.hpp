@@ -1,5 +1,6 @@
 #pragma once
 
+#include "serverhood/ai/ai_provider.hpp"
 #include "serverhood/agents/watchdog_advisor.hpp"
 #include "serverhood/core/event_log.hpp"
 #include "serverhood/core/metrics_history.hpp"
@@ -37,5 +38,8 @@ namespace serverhood::ui {
     const core::EventLog& event_log);
 [[nodiscard]] ftxui::Element render_watchdog_panel(
     const std::vector<agents::WatchdogProposal>& proposals);
+[[nodiscard]] ftxui::Element render_ai_summary_panel(
+    const ai::AIAnalysisResult& summary,
+    bool ai_enabled);
 
 }
