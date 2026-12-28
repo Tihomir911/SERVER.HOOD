@@ -117,6 +117,19 @@ if(BUILD_TESTING)
     )
     add_test(NAME formatters COMMAND formatters-test)
 
+    add_executable(event-log-test
+        tests/event_log_test.cpp
+        src/core/event_log.cpp
+    )
+    target_include_directories(event-log-test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    target_link_libraries(event-log-test PRIVATE nlohmann_json::nlohmann_json)
+    target_compile_options(event-log-test PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+    add_test(NAME event-log COMMAND event-log-test)
+
     add_executable(ui-helpers-test
         tests/ui_helpers_test.cpp
         src/ui/clipboard.cpp
