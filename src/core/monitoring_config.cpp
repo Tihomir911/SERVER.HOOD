@@ -35,6 +35,29 @@ ConfigValidation validate_config(const MonitoringConfig& config) {
             "Docker socket path cannot be empty when Docker monitoring is enabled");
     }
 
+    if (config.ai_enabled) {
+        const bool loopback_endpoint =
+            config.ai_endpoint == "http://localhost" ||
+            config.ai_endpoint.starts_with("http://localhost:") ||
+            config.ai_endpoint == "http://127.0.0.1" ||
+            config.ai_endpoint.starts_with("http://127.0.0.1:") ||
+            config.ai_endpoint == "http://[::1]" ||
+            config.ai_endpoint.starts_with("http://[::1]:");
+        if (!loopback_endpoint) {
+            result.errors.emplace_back(
+                "AI endpoint must use localhost or a loopback IP address");
+        }
+        if (config.ai_model.empty()) {
+            result.errors.emplace_back(
+                "A local AI model name is required when AI is enabled");
+        }
+        if (config.ai_timeout < std::chrono::seconds{1} ||
+            config.ai_timeout > std::chrono::minutes{2}) {
+            result.errors.emplace_back(
+                "AI timeout must be between 1 second and 2 minutes");
+        }
+    }
+
     std::set<std::string> service_names;
     for (const auto& service : config.services) {
         if (service.name.empty()) {
