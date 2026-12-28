@@ -9,6 +9,7 @@
 #include "serverhood/core/metrics_history.hpp"
 #include "serverhood/core/monitoring_engine.hpp"
 
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -47,6 +48,7 @@ private:
     MonitoringSnapshot snapshot_;
     std::vector<agents::WatchdogProposal> watchdog_proposals_;
     std::unordered_map<std::string, std::string> active_findings_;
+    std::set<std::string> active_collection_errors_;
 };
 
 }
