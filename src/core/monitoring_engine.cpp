@@ -2,6 +2,8 @@
 #include "serverhood/agents/docker_health_agent.hpp"
 #include "serverhood/agents/storage_health_agent.hpp"
 
+#include <algorithm>
+#include <string_view>
 #include <utility>
 
 namespace serverhood::core {
@@ -40,6 +42,17 @@ MonitoringSnapshot MonitoringEngine::collect(const MonitoringConfig& config) {
 
     for (const auto& endpoint : config.services) {
         snapshot.services.push_back(service_probe_.probe(endpoint));
+    }
+
+    snapshot.registered_agents = agent_coordinator_.registered_agent_names();
+    for (const std::string_view built_in_agent : {
+             "storage-health", "network-health", "docker-health"}) {
+        const std::string name{built_in_agent};
+        if (std::find(snapshot.registered_agents.begin(),
+                      snapshot.registered_agents.end(), name) ==
+            snapshot.registered_agents.end()) {
+            snapshot.registered_agents.push_back(name);
+        }
     }
 
     agents::AgentContext context;
