@@ -126,7 +126,6 @@ int main() {
                 serverhood::ui::copy_to_terminal_clipboard(command)) {
                 status_message =
                     "Clipboard request sent — paste the command in another terminal.";
-                screen.PostEvent(Event::Custom);
             } else if (!command.empty()) {
                 status_message =
                     "Clipboard unavailable — copy the visible command manually.";
