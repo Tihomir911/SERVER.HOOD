@@ -76,15 +76,17 @@ ftxui::Element render_overview_panel(
                         format_duration(std::chrono::seconds{
                             snapshot.host.uptime_seconds})));
     std::string addresses;
+    std::size_t shown_addresses = 0;
     for (const auto& address : snapshot.network.addresses) {
-        if (address.family != "IPv4") {
+        if (address.family != "IPv4" || address.virtual_interface) {
             continue;
         }
         if (!addresses.empty()) {
             addresses += "  ";
         }
         addresses += address.address;
-        if (addresses.size() > 54) {
+        ++shown_addresses;
+        if (shown_addresses >= 2) {
             break;
         }
     }
