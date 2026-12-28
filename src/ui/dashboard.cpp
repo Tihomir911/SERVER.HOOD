@@ -81,20 +81,23 @@ ftxui::Element render_dashboard(
 
     Element content;
     switch (page) {
-        case DashboardPage::overview:
-            content = vbox({
+        case DashboardPage::overview: {
+            Elements overview_rows{
                 render_overview_panel(snapshot),
-                hbox({
-                    render_history_panel(history, snapshot) | flex,
-                    render_findings_panel(snapshot) | flex,
-                }),
-                hbox({
-                    render_docker_panel(snapshot) | flex,
-                    render_services_panel(snapshot) | flex,
-                }),
-                render_errors_panel(snapshot, config_errors),
-            });
+                render_history_panel(history, snapshot)
+            };
+            const bool has_errors =
+                !config_errors.empty() ||
+                !snapshot.collection_errors.empty() ||
+                !snapshot.storage.errors.empty() ||
+                !snapshot.network.errors.empty();
+            if (has_errors) {
+                overview_rows.push_back(
+                    render_errors_panel(snapshot, config_errors));
+            }
+            content = vbox(std::move(overview_rows));
             break;
+        }
         case DashboardPage::storage:
             content = render_storage_panel(snapshot, selected_mount);
             break;
