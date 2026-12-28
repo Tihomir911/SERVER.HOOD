@@ -382,6 +382,14 @@ ftxui::Element render_events_panel(const core::EventLog& event_log) {
     Elements rows;
     const auto& entries = event_log.entries();
 
+    rows.push_back(text("LOCAL FILE  " + event_log.file_path()) |
+                   color(muted_color()));
+    if (!event_log.persistence_error().empty()) {
+        rows.push_back(text("PERSISTENCE WARNING  " +
+                            event_log.persistence_error()) |
+                       color(warning_color()));
+    }
+
     if (entries.empty()) {
         rows.push_back(text("No events recorded yet") | color(muted_color()));
     }
