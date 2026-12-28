@@ -16,12 +16,14 @@ struct NetworkInterfaceMetrics {
     std::uint64_t transmitted_bytes{0};
     std::optional<double> receive_bytes_per_second;
     std::optional<double> transmit_bytes_per_second;
+    bool virtual_interface{false};
 };
 
 struct NetworkAddressMetrics {
     std::string interface;
     std::string address;
     std::string family;
+    bool virtual_interface{false};
 };
 
 struct NetworkSnapshot {
