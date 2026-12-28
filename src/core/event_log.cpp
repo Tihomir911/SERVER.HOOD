@@ -103,6 +103,16 @@ void EventLog::persist(const EventRecord& event) {
     std::error_code filesystem_error;
 
     if (!parent.empty()) {
+        const auto parent_status =
+            std::filesystem::symlink_status(parent, filesystem_error);
+        if (!filesystem_error &&
+            std::filesystem::is_symlink(parent_status)) {
+            persistence_error_ =
+                "Event log directory cannot be a symbolic link";
+            return;
+        }
+        filesystem_error.clear();
+
         std::filesystem::create_directories(parent, filesystem_error);
         if (filesystem_error) {
             persistence_error_ =
@@ -117,6 +127,15 @@ void EventLog::persist(const EventRecord& event) {
             return;
         }
     }
+
+    const auto file_status =
+        std::filesystem::symlink_status(path, filesystem_error);
+    if (!filesystem_error && std::filesystem::is_symlink(file_status)) {
+        persistence_error_ =
+            "Event log file cannot be a symbolic link";
+        return;
+    }
+    filesystem_error.clear();
 
     const auto timestamp = std::chrono::duration_cast<
         std::chrono::milliseconds>(
