@@ -33,6 +33,10 @@ DashboardController::DashboardController() {
     }
 }
 
+void DashboardController::add_agent(const agents::Agent& agent) {
+    engine_.add_agent(agent);
+}
+
 ai::AIAnalysisResult DashboardController::request_ai_summary() {
     if (!config_.ai_enabled) {
         ai_summary_ = ai::AIAnalysisResult{
