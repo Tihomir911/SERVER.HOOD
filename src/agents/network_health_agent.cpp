@@ -11,12 +11,15 @@ std::vector<AgentFinding> NetworkHealthAgent::analyze(
     std::map<std::string, std::set<std::string>> current_addresses;
 
     for (const auto& interface : snapshot.interfaces) {
-        if (interface.name != "lo") {
+        if (interface.name != "lo" && !interface.virtual_interface) {
             current_interfaces.insert(interface.name);
         }
     }
 
     for (const auto& address : snapshot.addresses) {
+        if (address.virtual_interface) {
+            continue;
+        }
         current_addresses[address.interface].insert(
             address.family + ":" + address.address);
     }
