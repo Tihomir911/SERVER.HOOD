@@ -20,7 +20,7 @@ HostMetrics LinuxHostCollector::collect() const {
         metrics.hostname = "unknown";
     }
 
-    const auto* account = ::getpwuid(::geteuid());
+    const auto* account = ::getpwuid(::getuid());
     metrics.username = account != nullptr && account->pw_name != nullptr
         ? account->pw_name : "user";
 
