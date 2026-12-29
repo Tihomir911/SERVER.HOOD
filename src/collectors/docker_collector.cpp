@@ -4,7 +4,10 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <cerrno>
+#include <cstring>
 #include <mutex>
+#include <unistd.h>
 #include <string>
 #include <utility>
 
@@ -73,6 +76,13 @@ DockerDaemonMetrics DockerCollector::probe(
     }
     if (timeout.count() <= 0) {
         metrics.error = "Docker probe timeout must be positive";
+        return metrics;
+    }
+    if (::access(socket_path.c_str(), R_OK | W_OK) != 0) {
+        metrics.error = "Docker socket is not accessible at '" + socket_path +
+            "': " + std::strerror(errno) +
+            ". Check that Docker is running and the current user can access "
+            "the socket.";
         return metrics;
     }
     if (!initialize_curl()) {
