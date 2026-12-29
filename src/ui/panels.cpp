@@ -122,13 +122,11 @@ ftxui::Element render_storage_panel(
             const auto& mount = snapshot.storage.mounts[index];
             const bool is_selected = index == selected;
 
-            const auto usage_color = !mount.usage_percent.has_value()
-                ? muted_color()
-                : (*mount.usage_percent >= 79.0
-                    ? critical_color()
-                    : (*mount.usage_percent >= 50.0
-                        ? warning_color()
-                        : success_color()));
+            const auto usage_color = mount.usage_percent >= 79.0
+                ? critical_color()
+                : (mount.usage_percent >= 50.0
+                    ? warning_color()
+                    : success_color());
 
             auto line = hbox({
                 text(std::string(is_selected ? "> " : "  ") +
