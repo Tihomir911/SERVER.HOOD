@@ -9,6 +9,7 @@ namespace serverhood::ui {
 
 [[nodiscard]] std::string make_sparkline(
     const std::vector<core::MetricSample>& samples,
-    std::size_t width = 32);
+    std::size_t width = 32,
+    bool zero_based = false);
 
 }
