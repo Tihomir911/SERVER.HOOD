@@ -277,6 +277,8 @@ ftxui::Element render_services_panel(
                  "  " + std::to_string(service.response_time.count()) + " ms") |
                 color(muted_color())
         }));
+        rows.push_back(text("  URL  " + service.url) |
+                       color(muted_color()));
         if (!service.error.empty()) {
             rows.push_back(text("  " + service.error) | color(warning_color()));
         }
