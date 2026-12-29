@@ -46,6 +46,7 @@ namespace serverhood::ui {
     const core::MonitoringSnapshot& snapshot,
     const std::vector<agents::WatchdogProposal>& proposals,
     const ai::AIAnalysisResult& ai_summary,
-    bool ai_enabled);
+    bool ai_enabled,
+    std::size_t selected_finding);
 
 }
