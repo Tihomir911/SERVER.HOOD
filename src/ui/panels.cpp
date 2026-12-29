@@ -239,7 +239,8 @@ ftxui::Element render_services_panel(
 
     if (snapshot.services.empty()) {
         rows.push_back(text("No enabled service probes") | color(muted_color()));
-        rows.push_back(text("Edit config/services.json and enable an HTTP/HTTPS health endpoint.") |
+        rows.push_back(paragraph(
+            "Edit config/services.json and enable an HTTP/HTTPS health endpoint.") |
                        color(muted_color()));
     }
 
@@ -488,7 +489,8 @@ ftxui::Element render_agents_panel(
     const core::MonitoringSnapshot& snapshot,
     const std::vector<agents::WatchdogProposal>& proposals,
     const ai::AIAnalysisResult& ai_summary,
-    bool ai_enabled) {
+    bool ai_enabled,
+    std::size_t selected_finding) {
     using namespace ftxui;
     Elements rows;
     const auto total_counts = core::count_findings(snapshot.findings);
@@ -603,31 +605,40 @@ ftxui::Element render_agents_panel(
 
     rows.push_back(separator());
     rows.push_back(text("LATEST FINDINGS  |  " +
-                        std::to_string(snapshot.findings.size()) + " TOTAL") |
+                        std::to_string(snapshot.findings.size()) +
+                        " TOTAL  |  [J/K] SCROLL") |
                    color(accent_color()) | bold);
     if (snapshot.findings.empty()) {
         rows.push_back(text("No findings reported by the checks that ran.") |
                        color(success_color()));
     } else {
-        const auto finding_limit = std::min<std::size_t>(
-            snapshot.findings.size(), 5);
-        for (std::size_t index = 0; index < finding_limit; ++index) {
+        const auto selected = std::min(
+            selected_finding, snapshot.findings.size() - 1);
+        Elements finding_rows;
+        finding_rows.reserve(snapshot.findings.size());
+
+        for (std::size_t index = 0; index < snapshot.findings.size(); ++index) {
             const auto& finding = snapshot.findings[index];
-            rows.push_back(text(format_severity(finding.severity) + "  " +
-                                finding.title) |
-                           color(severity_color(finding.severity)) | bold);
-            rows.push_back(paragraph("  " + finding.description) |
-                           color(muted_color()));
+            Elements details;
+            details.push_back(text(
+                std::string(index == selected ? "> " : "  ") +
+                format_severity(finding.severity) + "  " + finding.title) |
+                color(severity_color(finding.severity)) | bold);
+            details.push_back(paragraph("  " + finding.description) |
+                              color(muted_color()));
             if (!finding.recommendation.empty()) {
-                rows.push_back(paragraph("  NEXT: " + finding.recommendation) |
-                               color(text_color()));
+                details.push_back(paragraph("  NEXT: " + finding.recommendation) |
+                                  color(text_color()));
             }
+
+            auto item = vbox(std::move(details));
+            if (index == selected) {
+                item = item | focusPosition(0, 0);
+            }
+            finding_rows.push_back(std::move(item));
         }
-        if (snapshot.findings.size() > finding_limit) {
-            rows.push_back(text("... " +
-                std::to_string(snapshot.findings.size() - finding_limit) +
-                " more findings") | color(muted_color()));
-        }
+
+        rows.push_back(yframe(vbox(std::move(finding_rows))) | flex);
     }
 
     rows.push_back(separator());
