@@ -117,19 +117,35 @@ ftxui::Element render_storage_panel(
                        color(accent_color()));
 
         Elements mount_rows;
-        mount_rows.reserve(total);
+        mount_rows.reserve(total * 2);
         for (std::size_t index = 0; index < total; ++index) {
             const auto& mount = snapshot.storage.mounts[index];
             const bool is_selected = index == selected;
-            auto line = text(std::string(is_selected ? "> " : "  ") +
-                             mount.path + "  " +
-                             make_meter(mount.usage_percent, 10) + "  " +
-                             format_percent(mount.usage_percent) + "  " +
-                             format_bytes(mount.available_bytes) + " free");
-            line = is_selected
-                ? line | color(accent_color()) | bold | focusPosition(0, 0)
-                : line | color(text_color());
-            mount_rows.push_back(line);
+
+            const auto usage_color = mount.usage_percent >= 79.0
+                ? critical_color()
+                : (mount.usage_percent >= 50.0
+                    ? warning_color()
+                    : success_color());
+
+            auto line = hbox({
+                text(std::string(is_selected ? "> " : "  ") +
+                     mount.path + "  ") |
+                    color(is_selected ? accent_color() : text_color()),
+                text(make_meter(mount.usage_percent, 10)) |
+                    color(usage_color) | bold,
+                text("  " + format_percent(mount.usage_percent)) |
+                    color(usage_color) | bold,
+                text("  " + format_bytes(mount.available_bytes) + " free") |
+                    color(muted_color())
+            });
+            if (is_selected) {
+                line = line | bold | focusPosition(0, 0);
+            }
+            mount_rows.push_back(std::move(line));
+            if (index + 1 < total) {
+                mount_rows.push_back(text(""));
+            }
         }
 
         rows.push_back(yframe(vbox(std::move(mount_rows))) | flex);
@@ -154,7 +170,6 @@ ftxui::Element render_storage_panel(
     }
     return make_panel("MOUNTED STORAGE", std::move(rows));
 }
-
 ftxui::Element render_network_panel(
     const core::MonitoringSnapshot& snapshot,
     const core::MetricsHistory& history,
@@ -206,14 +221,21 @@ ftxui::Element render_network_panel(
 
         const auto receive = history.samples("network-rx:" + interface.name);
         const auto transmit = history.samples("network-tx:" + interface.name);
+        if (shown > 0) {
+            rows.push_back(text(""));
+        }
         rows.push_back(hbox({
-            text(interface.name + "  RX ") | color(muted_color()),
-            text(make_sparkline(receive, 12, true)) | color(success_color()) | bold,
-            text(" " + format_rate(interface.receive_bytes_per_second) +
-                 "  TX ") | color(muted_color()),
-            text(make_sparkline(transmit, 12, true)) | color(accent_color()) | bold,
-            text(" " + format_rate(interface.transmit_bytes_per_second)) |
-                color(muted_color())
+            text(interface.name + "    ") | color(muted_color()) | bold,
+            text("RX ") | color(muted_color()),
+            text(make_sparkline(receive, 12, true)) |
+                color(success_color()) | bold,
+            text("  " + format_rate(interface.receive_bytes_per_second)) |
+                color(success_color()),
+            text("       TX ") | color(muted_color()),
+            text(make_sparkline(transmit, 12, true)) |
+                color(critical_color()) | bold,
+            text("  " + format_rate(interface.transmit_bytes_per_second)) |
+                color(critical_color())
         }));
         ++shown;
     }
@@ -231,7 +253,6 @@ ftxui::Element render_network_panel(
     }
     return make_panel("NETWORK & SSH", std::move(rows));
 }
-
 ftxui::Element render_services_panel(
     const core::MonitoringSnapshot& snapshot) {
     using namespace ftxui;
@@ -374,10 +395,14 @@ ftxui::Element render_history_panel(
 
     rows.push_back(text("CPU     " + make_sparkline(cpu) +
                         (cpu.empty() ? "" : "  " +
-                            format_percent(cpu.back().value))));
+                            format_percent(cpu.back().value))) |
+                   color(success_color()) | bold);
+    rows.push_back(text(""));
     rows.push_back(text("MEMORY  " + make_sparkline(memory) +
                         (memory.empty() ? "" : "  " +
-                            format_percent(memory.back().value))));
+                            format_percent(memory.back().value))) |
+                   color(critical_color()) | bold);
+    rows.push_back(text(""));
 
     std::size_t shown = 0;
     for (const auto& interface : snapshot.network.interfaces) {
@@ -388,16 +413,23 @@ ftxui::Element render_history_panel(
         const auto receive = history.samples("network-rx:" + interface.name);
         const auto transmit = history.samples("network-tx:" + interface.name);
         if (!receive.empty() || !transmit.empty()) {
-            rows.push_back(text(interface.name + " RX " +
-                                make_sparkline(receive, 16) +
-                                " TX " + make_sparkline(transmit, 16)));
+            rows.push_back(hbox({
+                text(interface.name + "  ") |
+                    color(Color::RGB(100, 160, 235)) | bold,
+                text("RX ") | color(muted_color()),
+                text(make_sparkline(receive, 16)) |
+                    color(success_color()) | bold,
+                text("   TX ") | color(muted_color()),
+                text(make_sparkline(transmit, 16)) |
+                    color(critical_color()) | bold
+            }));
+            rows.push_back(text(""));
             ++shown;
         }
     }
 
     return make_panel("LIVE METRIC HISTORY", std::move(rows));
 }
-
 ftxui::Element render_events_panel(const core::EventLog& event_log) {
     using namespace ftxui;
     Elements rows;
