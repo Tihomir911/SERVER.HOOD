@@ -25,6 +25,7 @@ int main() {
     DashboardPage page = DashboardPage::overview;
     std::size_t selected_mount = 0;
     std::size_t selected_address = 0;
+    std::size_t selected_finding = 0;
     std::string status_message;
     std::atomic_bool refresh_pending{false};
 
@@ -40,6 +41,7 @@ int main() {
             page,
             selected_mount,
             selected_address,
+            selected_finding,
             status_message);
     });
 
@@ -75,6 +77,13 @@ int main() {
             } else {
                 selected_address = 0;
             }
+            if (!controller.snapshot().findings.empty()) {
+                selected_finding = std::min(
+                    selected_finding,
+                    controller.snapshot().findings.size() - 1);
+            } else {
+                selected_finding = 0;
+            }
             refresh_pending.store(false, std::memory_order_release);
             return true;
         }
@@ -95,6 +104,10 @@ int main() {
                        selected_address + 1 <
                            controller.snapshot().network.addresses.size()) {
                 ++selected_address;
+            } else if (page == DashboardPage::agents &&
+                       selected_finding + 1 <
+                           controller.snapshot().findings.size()) {
+                ++selected_finding;
             }
             return true;
         } else if (event == Event::Character('k') ||
@@ -104,6 +117,9 @@ int main() {
             } else if (page == DashboardPage::network &&
                        selected_address > 0) {
                 --selected_address;
+            } else if (page == DashboardPage::agents &&
+                       selected_finding > 0) {
+                --selected_finding;
             }
             return true;
         } else if (event == Event::Character('a') ||
