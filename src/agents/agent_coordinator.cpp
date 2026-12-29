@@ -7,8 +7,12 @@
 namespace serverhood::agents {
 
 void AgentCoordinator::add_agent(const Agent& agent) {
-    const auto already_registered = std::find(
-        agents_.begin(), agents_.end(), &agent);
+    const auto already_registered = std::find_if(
+        agents_.begin(), agents_.end(),
+        [&agent](const Agent* registered) {
+            return registered != nullptr &&
+                   registered->name() == agent.name();
+        });
 
     if (already_registered == agents_.end()) {
         agents_.push_back(&agent);
