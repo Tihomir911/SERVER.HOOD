@@ -35,6 +35,7 @@ enum class DashboardPage {
     DashboardPage page,
     std::size_t selected_mount,
     std::size_t selected_address,
+    std::size_t selected_finding,
     const std::string& status_message);
 
 }
