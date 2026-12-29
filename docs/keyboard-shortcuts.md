@@ -20,13 +20,15 @@ SERVER.HOOD uses a full-screen terminal interface.
 
 ## Storage page
 
-Select a mounted filesystem with J/K. The selected row displays its mount path, source device, filesystem type, capacity and a ready-to-paste cd -- 'path' command. Press C to send that text to the terminal clipboard.
+Select a mounted filesystem with J/K. The scrollable list shows every discovered mount point, a compact usage meter, usage percentage and available capacity. The selected row's details include its source device, filesystem type, total/used/free capacity and a ready-to-paste cd -- 'path' command. Press C to send that text to the terminal clipboard.
 
 Paste the command into another terminal. It is not executed by SERVER.HOOD and does not change the working directory of the dashboard process.
 
 ## Network page
 
-Select an active local IPv4 or IPv6 address with J/K. The selected row displays an SSH command using the current runtime username. Press C to copy it, then paste it into a separate terminal.
+Select an active local IPv4 or IPv6 address with J/K. The selected row displays an SSH command using the current runtime username. Press C to copy it, then paste it into a separate terminal. Physical interfaces also show live RX/TX sparklines and current byte rates. Traffic graphs use a zero baseline so idle traffic stays at the bottom of the graph.
+
+The Agents page shows a separate status tile for every registered analysis agent, including its current findings count. The latest findings are listed with descriptions and recommendations. The built-in network-health agent tracks local interface and address changes; it is not a dedicated NetAlertX API monitor. Additional C++ agents can be registered through DashboardController::add_agent().
 
 The Agents page accepts A to request a one-shot local Ollama summary when ai_enabled is explicitly enabled in config/server.json. It can block the dashboard while the local model responds. AI output is advisory only.
 
