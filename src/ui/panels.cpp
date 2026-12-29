@@ -269,13 +269,23 @@ ftxui::Element render_services_panel(
     for (std::size_t index = 0; index < count; ++index) {
         const auto& service = snapshot.services[index];
         const bool healthy = service.reachable && service.healthy;
+        const auto status_color = !service.reachable
+            ? critical_color()
+            : (service.healthy ? success_color() : warning_color());
+        const auto latency_color =
+            service.response_time >= std::chrono::milliseconds{1000}
+                ? critical_color()
+                : (service.response_time >= std::chrono::milliseconds{250}
+                    ? warning_color()
+                    : success_color());
         rows.push_back(hbox({
             text(healthy ? "UP  " : "DOWN") |
-                color(healthy ? success_color() : critical_color()) | bold,
+                color(status_color) | bold,
             text("  " + service.name),
-            text("  HTTP " + std::to_string(service.http_status) +
-                 "  " + std::to_string(service.response_time.count()) + " ms") |
-                color(muted_color())
+            text("  HTTP " + std::to_string(service.http_status)) |
+                color(status_color) | bold,
+            text("  " + std::to_string(service.response_time.count()) + " ms") |
+                color(latency_color) | bold
         }));
         rows.push_back(text("  URL  " + service.url) |
                        color(muted_color()));
