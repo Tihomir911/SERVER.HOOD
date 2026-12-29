@@ -22,6 +22,7 @@ struct MonitoringSnapshot {
     collectors::NetworkSnapshot network;
     collectors::DockerDaemonMetrics docker;
     bool docker_monitoring_enabled{false};
+    std::string docker_socket_path;
     std::vector<services::ServiceProbeResult> services;
     std::vector<agents::AgentFinding> findings;
     std::vector<std::string> registered_agents;
