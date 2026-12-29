@@ -223,14 +223,21 @@ ftxui::Element render_network_panel(
 
         const auto receive = history.samples("network-rx:" + interface.name);
         const auto transmit = history.samples("network-tx:" + interface.name);
+        if (shown > 0) {
+            rows.push_back(text(""));
+        }
         rows.push_back(hbox({
-            text(interface.name + "  RX ") | color(muted_color()),
-            text(make_sparkline(receive, 12, true)) | color(success_color()) | bold,
-            text(" " + format_rate(interface.receive_bytes_per_second) +
-                 "  TX ") | color(muted_color()),
-            text(make_sparkline(transmit, 12, true)) | color(accent_color()) | bold,
-            text(" " + format_rate(interface.transmit_bytes_per_second)) |
-                color(muted_color())
+            text(interface.name + "    ") | color(muted_color()) | bold,
+            text("RX ") | color(muted_color()),
+            text(make_sparkline(receive, 12, true)) |
+                color(success_color()) | bold,
+            text("  " + format_rate(interface.receive_bytes_per_second)) |
+                color(success_color()),
+            text("       TX ") | color(muted_color()),
+            text(make_sparkline(transmit, 12, true)) |
+                color(critical_color()) | bold,
+            text("  " + format_rate(interface.transmit_bytes_per_second)) |
+                color(critical_color())
         }));
         ++shown;
     }
@@ -248,7 +255,6 @@ ftxui::Element render_network_panel(
     }
     return make_panel("NETWORK & SSH", std::move(rows));
 }
-
 ftxui::Element render_services_panel(
     const core::MonitoringSnapshot& snapshot) {
     using namespace ftxui;
