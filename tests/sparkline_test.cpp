@@ -21,5 +21,21 @@ int main() {
     assert(!graph.empty());
     assert(make_sparkline({}, 8) == "—");
     assert(make_sparkline(samples, 0) == "—");
+
+    const std::vector<MetricSample> idle_traffic{
+        {now, 0.0},
+        {now, 0.0},
+        {now, 0.0}
+    };
+    assert(make_sparkline(idle_traffic, 3, true) == "▁▁▁");
+
+    const std::vector<MetricSample> increasing_traffic{
+        {now, 0.0},
+        {now, 50.0},
+        {now, 100.0}
+    };
+    const auto traffic_graph = make_sparkline(increasing_traffic, 3, true);
+    assert(traffic_graph.starts_with("▁"));
+    assert(traffic_graph.ends_with("█"));
     return 0;
 }
