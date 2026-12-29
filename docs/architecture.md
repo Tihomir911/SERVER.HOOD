@@ -50,7 +50,8 @@ SERVER.HOOD observes them through their supported interfaces.
 
 The coordinator owns no agents; it stores non-owning references, so registered
 agents must outlive it. It runs each agent against the same observation context
-and combines their findings for the dashboard.
+and combines their findings for the dashboard. Exceptions from an individual
+agent are converted into warning findings so later agents can still run.
 
 ### Agents
 
@@ -73,6 +74,16 @@ must outlive the controller because the coordinator stores a non-owning
 reference. Keep `name()` stable and use the same value in each finding's
 `source` field. The Agents page builds a separate status tile for every
 registered agent and groups its findings by that source name.
+
+### External process agents
+
+External executable agents are not currently supported. The extension API above
+runs C++ agent objects inside the SERVER.HOOD process; it does not launch
+scripts or binaries, track child-process PIDs, or provide pause/restart controls.
+A future process supervisor needs an explicit protocol for exchanging findings,
+argument-safe process creation without a shell, bounded shutdown and restart
+behavior, and tests for child-process failure. Until that work is implemented,
+agent lifecycle controls must not be presented as available functionality.
 
 ### AI analysis providers
 
