@@ -41,7 +41,7 @@ On the Network page, select an active local address and press \`C\` to copy an S
 
 On the Agents page, use `J` / `K` to scroll through finding details while the agent tiles stay visible.
 
-The Agents page lists every registered analysis agent in its own tile and shows the latest findings with recommendations. The built-in network-health agent watches interface and address changes; dedicated NetAlertX API monitoring is not implemented yet and remains a follow-up integration.
+The Agents page lists every registered analysis agent in its own tile and shows the latest findings with recommendations. The built-in network-health agent watches interface and address changes; dedicated NetAlertX API monitoring is not implemented yet and remains a follow-up integration. Additional agents currently use the in-process C++ extension interface; managing external executable agents (launch, pause, restart and PID tracking) is not implemented.
 
 Clipboard copy uses the terminal OSC 52 escape sequence. Terminal multiplexers or terminal emulators may disable clipboard access; in that case, the command remains visible on the selected row for manual copying. SERVER.HOOD never executes the generated shell command.
 
