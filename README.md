@@ -11,8 +11,8 @@ The application runs on the machine being monitored. It does not require an acco
 - Automatic discovery of mounted filesystems, with a scrollable all-mount list, usage meters, source device, filesystem type, capacity and free space.
 - Network interface traffic rates with zero-based RX/TX sparklines and active local IPv4/IPv6 addresses.
 - Copyable \`cd\` and SSH command suggestions.
-- Optional read-only Docker daemon and container inspection.
-- Configurable HTTP/HTTPS health probes.
+- Optional read-only Docker daemon and container inspection, including the configured socket path and actionable socket-access diagnostics.
+- Configurable HTTP/HTTPS health probes with visible endpoint URLs, HTTP status codes and color-coded response latency.
 - Per-agent status tiles and detailed system, storage, Docker, network and service findings.
 - Bounded in-memory metric history with compact sparklines.
 - Bounded in-memory event history plus a private local JSONL event log with rotation and watchdog recovery proposals.
