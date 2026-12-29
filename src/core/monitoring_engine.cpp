@@ -36,6 +36,7 @@ MonitoringSnapshot MonitoringEngine::collect(const MonitoringConfig& config) {
     snapshot.network = network_collector_.collect(config.network_interface);
 
     snapshot.docker_monitoring_enabled = config.docker_enabled;
+    snapshot.docker_socket_path = config.docker_socket;
     if (config.docker_enabled) {
         snapshot.docker = docker_collector_.collect(config.docker_socket);
     }

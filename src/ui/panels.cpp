@@ -307,6 +307,9 @@ ftxui::Element render_docker_panel(
     using namespace ftxui;
     Elements rows;
 
+    rows.push_back(text("SOCKET  " + snapshot.docker_socket_path) |
+                   color(muted_color()));
+
     if (!snapshot.docker_monitoring_enabled) {
         rows.push_back(text("Monitoring disabled in local configuration") |
                        color(muted_color()));
