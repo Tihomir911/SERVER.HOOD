@@ -123,6 +123,7 @@ ftxui::Element render_storage_panel(
             const bool is_selected = index == selected;
             auto line = text(std::string(is_selected ? "> " : "  ") +
                              mount.path + "  " +
+                             make_meter(mount.usage_percent, 10) + "  " +
                              format_percent(mount.usage_percent) + "  " +
                              format_bytes(mount.available_bytes) + " free");
             line = is_selected
@@ -540,10 +541,15 @@ ftxui::Element render_agents_panel(
 
     auto make_agent_tile = [](const std::string& title,
                               const std::string& status,
-                              Color status_color) {
-        return hbox({
+                              Color status_color,
+                              std::size_t finding_count) {
+        return vbox({
             text(" " + title + " ") | color(accent_color()) | bold,
-            text(status + " ") | color(status_color) | bold
+            hbox({
+                text(" " + status) | color(status_color) | bold,
+                text("  " + std::to_string(finding_count) + " findings") |
+                    color(muted_color())
+            })
         }) | border | color(panel_border_color()) | flex;
     };
 
@@ -557,7 +563,18 @@ ftxui::Element render_agents_panel(
         const auto counts = counts_for_source(name);
         auto [status, status_color] = status_for_counts(counts);
 
-        if (name == "service-health" && snapshot.services.empty()) {
+        const auto finding_count =
+            counts.info + counts.warning + counts.critical;
+
+        if (name == "system-health" &&
+            std::any_of(snapshot.collection_errors.begin(),
+                        snapshot.collection_errors.end(),
+                        [](const std::string& error) {
+                            return error.starts_with("System metrics unavailable:");
+                        })) {
+            status = "DATA ERROR";
+            status_color = warning_color();
+        } else if (name == "service-health" && snapshot.services.empty()) {
             status = "NO TARGETS";
             status_color = muted_color();
         } else if (name == "storage-health" && snapshot.storage.mounts.empty()) {
@@ -573,7 +590,8 @@ ftxui::Element render_agents_panel(
             status_color = muted_color();
         }
 
-        tile_row.push_back(make_agent_tile(agent_title(name), status, status_color));
+        tile_row.push_back(make_agent_tile(
+            agent_title(name), status, status_color, finding_count));
         if (tile_row.size() == 3) {
             rows.push_back(hbox(std::move(tile_row)));
             tile_row = Elements{};
@@ -583,6 +601,36 @@ ftxui::Element render_agents_panel(
         rows.push_back(hbox(std::move(tile_row)));
     }
 
+    rows.push_back(separator());
+    rows.push_back(text("LATEST FINDINGS  |  " +
+                        std::to_string(snapshot.findings.size()) + " TOTAL") |
+                   color(accent_color()) | bold);
+    if (snapshot.findings.empty()) {
+        rows.push_back(text("No active findings — all enabled checks are clear.") |
+                       color(success_color()));
+    } else {
+        const auto finding_limit = std::min<std::size_t>(
+            snapshot.findings.size(), 5);
+        for (std::size_t index = 0; index < finding_limit; ++index) {
+            const auto& finding = snapshot.findings[index];
+            rows.push_back(text(format_severity(finding.severity) + "  " +
+                                finding.title) |
+                           color(severity_color(finding.severity)) | bold);
+            rows.push_back(paragraph("  " + finding.description) |
+                           color(muted_color()));
+            if (!finding.recommendation.empty()) {
+                rows.push_back(paragraph("  NEXT: " + finding.recommendation) |
+                               color(text_color()));
+            }
+        }
+        if (snapshot.findings.size() > finding_limit) {
+            rows.push_back(text("... " +
+                std::to_string(snapshot.findings.size() - finding_limit) +
+                " more findings") | color(muted_color()));
+        }
+    }
+
+    rows.push_back(separator());
     rows.push_back(text("WATCHDOG  ADVISORY ONLY  |  PROPOSALS " +
                         std::to_string(proposals.size()) +
                         "  |  USER APPROVAL REQUIRED") |
