@@ -646,6 +646,23 @@ ftxui::Element render_agents_panel(
                         std::to_string(proposals.size()) +
                         "  |  USER APPROVAL REQUIRED") |
                    color(proposals.empty() ? muted_color() : warning_color()));
+    const auto proposal_limit = std::min<std::size_t>(proposals.size(), 2);
+    for (std::size_t index = 0; index < proposal_limit; ++index) {
+        const auto& proposal = proposals[index];
+        rows.push_back(text(format_severity(proposal.severity) + "  " +
+                            proposal.title) |
+                       color(severity_color(proposal.severity)) | bold);
+        rows.push_back(paragraph("  " + proposal.recommendation) |
+                       color(muted_color()));
+        rows.push_back(text("  REVIEW REQUIRED — NO ACTION EXECUTED") |
+                       color(warning_color()));
+    }
+    if (proposals.size() > proposal_limit) {
+        rows.push_back(text("... " +
+            std::to_string(proposals.size() - proposal_limit) +
+            " more proposals") | color(muted_color()));
+    }
+
     if (!ai_enabled) {
         rows.push_back(text("LOCAL AI  DISABLED") | color(muted_color()));
     } else if (ai_summary.success) {
