@@ -45,11 +45,36 @@ int main() {
             status_message);
     });
 
+    screen.TrackMouse(true);
+
     auto events = ftxui::CatchEvent(renderer, [&](Event event) {
         if (event == Event::Character('q') ||
             event == Event::Character('Q')) {
             screen.Exit();
             return true;
+        }
+
+        if (event.is_mouse()) {
+            const auto& mouse = event.mouse();
+            if (mouse.button == ftxui::Mouse::Left &&
+                mouse.motion == ftxui::Mouse::Pressed &&
+                mouse.y == 9) {
+                static constexpr std::size_t tab_widths[] = {
+                    12, 11, 11, 12, 10, 10, 10
+                };
+                std::size_t tab_left = 1;
+                for (std::size_t index = 0; index < 7; ++index) {
+                    const auto tab_right = tab_left + tab_widths[index];
+                    if (mouse.x >= static_cast<int>(tab_left) &&
+                        mouse.x < static_cast<int>(tab_right)) {
+                        page = static_cast<DashboardPage>(index);
+                        status_message.clear();
+                        return true;
+                    }
+                    tab_left = tab_right;
+                }
+            }
+            return false;
         }
 
         const bool scheduled_refresh = event == Event::Custom;
