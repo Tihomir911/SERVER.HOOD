@@ -60,6 +60,7 @@ ftxui::Element render_dashboard(
     DashboardPage page,
     std::size_t selected_mount,
     std::size_t selected_address,
+    std::size_t selected_finding,
     const std::string& status_message) {
     using namespace ftxui;
 
@@ -113,7 +114,8 @@ ftxui::Element render_dashboard(
             break;
         case DashboardPage::agents:
             content = render_agents_panel(
-                snapshot, watchdog_proposals, ai_summary, ai_enabled);
+                snapshot, watchdog_proposals, ai_summary, ai_enabled,
+                selected_finding);
             break;
         case DashboardPage::events:
             content = render_events_panel(event_log);
