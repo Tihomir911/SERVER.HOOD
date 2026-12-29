@@ -606,7 +606,7 @@ ftxui::Element render_agents_panel(
                         std::to_string(snapshot.findings.size()) + " TOTAL") |
                    color(accent_color()) | bold);
     if (snapshot.findings.empty()) {
-        rows.push_back(text("No active findings — all enabled checks are clear.") |
+        rows.push_back(text("No findings reported by the checks that ran.") |
                        color(success_color()));
     } else {
         const auto finding_limit = std::min<std::size_t>(
