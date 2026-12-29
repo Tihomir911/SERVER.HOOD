@@ -47,6 +47,18 @@ public:
     }
 };
 
+class UnknownThrowingAgent final : public serverhood::agents::Agent {
+public:
+    [[nodiscard]] std::string_view name() const noexcept override {
+        return "unknown-throwing-agent";
+    }
+
+    [[nodiscard]] std::vector<serverhood::agents::AgentFinding> analyze(
+        const serverhood::agents::AgentContext&) const override {
+        throw 42;
+    }
+};
+
 }
 
 int main() {
@@ -56,34 +68,41 @@ int main() {
     StubAgent duplicate_first{"first", "test.duplicate"};
     StubAgent second{"second", "test.second"};
     ThrowingAgent throwing;
+    UnknownThrowingAgent unknown_throwing;
 
     AgentCoordinator coordinator;
     assert(coordinator.agent_count() == 0);
 
     coordinator.add_agent(first);
     coordinator.add_agent(throwing);
+    coordinator.add_agent(unknown_throwing);
     coordinator.add_agent(second);
     coordinator.add_agent(first);
     coordinator.add_agent(duplicate_first);
 
-    assert(coordinator.agent_count() == 3);
+    assert(coordinator.agent_count() == 4);
     const auto names = coordinator.registered_agent_names();
-    assert(names.size() == 3);
+    assert(names.size() == 4);
     assert(names[0] == "first");
     assert(names[1] == "throwing-agent");
-    assert(names[2] == "second");
+    assert(names[2] == "unknown-throwing-agent");
+    assert(names[3] == "second");
 
     const AgentContext context;
     const auto findings = coordinator.analyze(context);
 
     // A failing agent produces a warning and does not block later agents.
-    assert(findings.size() == 3);
+    assert(findings.size() == 4);
     assert(findings[0].id == "test.first");
     assert(findings[1].id == "agent.failure.throwing-agent");
     assert(findings[1].source == "throwing-agent");
     assert(findings[1].severity == FindingSeverity::warning);
     assert(findings[1].description == "simulated agent failure");
-    assert(findings[2].id == "test.second");
+    assert(findings[2].id == "agent.failure.unknown-throwing-agent");
+    assert(findings[2].severity == FindingSeverity::warning);
+    assert(findings[2].description ==
+           "The agent raised a non-standard exception.");
+    assert(findings[3].id == "test.second");
 
     return 0;
 }
