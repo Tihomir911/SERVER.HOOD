@@ -208,10 +208,10 @@ ftxui::Element render_network_panel(
         const auto transmit = history.samples("network-tx:" + interface.name);
         rows.push_back(hbox({
             text(interface.name + "  RX ") | color(muted_color()),
-            text(make_sparkline(receive, 12)) | color(success_color()) | bold,
+            text(make_sparkline(receive, 12, true)) | color(success_color()) | bold,
             text(" " + format_rate(interface.receive_bytes_per_second) +
                  "  TX ") | color(muted_color()),
-            text(make_sparkline(transmit, 12)) | color(accent_color()) | bold,
+            text(make_sparkline(transmit, 12, true)) | color(accent_color()) | bold,
             text(" " + format_rate(interface.transmit_bytes_per_second)) |
                 color(muted_color())
         }));
