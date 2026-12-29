@@ -8,7 +8,8 @@ namespace serverhood::ui {
 
 std::string make_sparkline(
     const std::vector<core::MetricSample>& samples,
-    std::size_t width) {
+    std::size_t width,
+    bool zero_based) {
     static constexpr std::array<const char*, 8> levels{
         "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"
     };
@@ -19,7 +20,7 @@ std::string make_sparkline(
 
     const auto begin = samples.size() > width
         ? samples.size() - width : 0;
-    double minimum = samples[begin].value;
+    double minimum = zero_based ? 0.0 : samples[begin].value;
     double maximum = samples[begin].value;
 
     for (std::size_t index = begin; index < samples.size(); ++index) {
@@ -31,7 +32,8 @@ std::string make_sparkline(
     for (std::size_t index = begin; index < samples.size(); ++index) {
         const double range = maximum - minimum;
         const double normalized = range > 0.0
-            ? (samples[index].value - minimum) / range : 0.5;
+            ? (samples[index].value - minimum) / range
+            : (zero_based ? 0.0 : 0.5);
         const auto level = static_cast<std::size_t>(
             std::clamp(std::lround(normalized * 7.0), 0L, 7L));
         graph += levels[level];
