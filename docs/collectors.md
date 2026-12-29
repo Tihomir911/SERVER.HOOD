@@ -35,7 +35,7 @@ The collector does not enumerate container logs, inspect environment variables, 
 
 ## Service probes
 
-Configured HTTP/HTTPS endpoints are checked with finite timeouts. Redirects are not followed and response bodies are not retained. NetAlertX, Jellyfin and other applications remain external services; SERVER.HOOD observes them through configured health endpoints.
+Configured HTTP/HTTPS endpoints are checked with finite timeouts. Redirects are not followed and response bodies are not retained. NetAlertX, Jellyfin and other applications remain external services; SERVER.HOOD can check a configured HTTP/HTTPS health endpoint for them. The current repository does not yet contain a dedicated NetAlertX API agent: the built-in network-health agent only tracks local interface and IP-address changes.
 
 ## Errors and privacy
 
