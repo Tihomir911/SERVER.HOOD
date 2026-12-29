@@ -11,8 +11,8 @@ SERVER.HOOD uses a full-screen terminal interface.
 | 5 | Docker |
 | 6 | Agents and watchdog proposals |
 | 7 | Events |
-| J | Select next mount point or IP address |
-| K | Select previous mount point or IP address |
+| J | Select next mount point, IP address or agent finding |
+| K | Select previous mount point, IP address or agent finding |
 | C | Copy the selected command |
 | A | Request an Ollama summary on the Agents page |
 | R | Collect a fresh snapshot |
@@ -29,6 +29,8 @@ Paste the command into another terminal. It is not executed by SERVER.HOOD and d
 Select an active local IPv4 or IPv6 address with J/K. The selected row displays an SSH command using the current runtime username. Press C to copy it, then paste it into a separate terminal. Physical interfaces also show live RX/TX sparklines and current byte rates. Traffic graphs use a zero baseline so idle traffic stays at the bottom of the graph.
 
 The Agents page shows a separate status tile for every registered analysis agent, including its current findings count. The latest findings are listed with descriptions and recommendations. The built-in network-health agent tracks local interface and address changes; it is not a dedicated NetAlertX API monitor. Additional C++ agents can be registered through DashboardController::add_agent().
+
+On the Agents page, J/K scroll the latest findings list while the registered-agent tiles remain visible.
 
 The Agents page accepts A to request a one-shot local Ollama summary when ai_enabled is explicitly enabled in config/server.json. It can block the dashboard while the local model responds. AI output is advisory only.
 
