@@ -38,6 +38,7 @@ int main() {
     using namespace serverhood::agents;
 
     StubAgent first{"first", "test.first"};
+    StubAgent duplicate_first{"first", "test.duplicate"};
     StubAgent second{"second", "test.second"};
 
     AgentCoordinator coordinator;
@@ -46,6 +47,7 @@ int main() {
     coordinator.add_agent(first);
     coordinator.add_agent(second);
     coordinator.add_agent(first);
+    coordinator.add_agent(duplicate_first);
 
     assert(coordinator.agent_count() == 2);
     const auto names = coordinator.registered_agent_names();
