@@ -29,5 +29,26 @@ int main() {
     assert(!timeout_result.healthy);
     assert(timeout_result.error == "Service timeout must be greater than zero");
 
+    // Service probes must never read local files or use non-HTTP protocols.
+    ServiceEndpoint local_file{
+        .name = "local-file",
+        .url = "file:///etc/hostname",
+        .timeout = std::chrono::milliseconds{1000},
+    };
+    const auto file_result = probe.probe(local_file);
+    assert(!file_result.reachable);
+    assert(!file_result.healthy);
+    assert(!file_result.error.empty());
+
+    ServiceEndpoint ftp_endpoint{
+        .name = "ftp-endpoint",
+        .url = "ftp://127.0.0.1/pub/status",
+        .timeout = std::chrono::milliseconds{1000},
+    };
+    const auto ftp_result = probe.probe(ftp_endpoint);
+    assert(!ftp_result.reachable);
+    assert(!ftp_result.healthy);
+    assert(!ftp_result.error.empty());
+
     return 0;
 }
