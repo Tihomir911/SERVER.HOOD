@@ -8,12 +8,12 @@ The application runs on the machine being monitored. It does not require an acco
 
 - Hostname, current runtime username and uptime.
 - CPU and memory usage.
-- Automatic discovery of mounted filesystems, with source device, filesystem type, capacity and free space.
-- Network interface traffic rates and active local IPv4/IPv6 addresses.
+- Automatic discovery of mounted filesystems, with a scrollable all-mount list, usage meters, source device, filesystem type, capacity and free space.
+- Network interface traffic rates with zero-based RX/TX sparklines and active local IPv4/IPv6 addresses.
 - Copyable \`cd\` and SSH command suggestions.
 - Optional read-only Docker daemon and container inspection.
 - Configurable HTTP/HTTPS health probes.
-- System, storage, Docker and service findings.
+- Per-agent status tiles and detailed system, storage, Docker, network and service findings.
 - Bounded in-memory metric history with compact sparklines.
 - Bounded in-memory event history plus a private local JSONL event log with rotation and watchdog recovery proposals.
 - Optional, manually invoked Ollama summaries restricted to loopback endpoints.
@@ -38,6 +38,8 @@ The application runs on the machine being monitored. It does not require an acco
 On the Storage page, select a mount point and press \`C\` to copy a command such as \`cd -- '/mnt/data'\`. Paste it into a separate terminal to change directories there.
 
 On the Network page, select an active local address and press \`C\` to copy an SSH command based on the username running SERVER.HOOD and that address. Paste it into a separate terminal to connect.
+
+The Agents page lists every registered analysis agent in its own tile and shows the latest findings with recommendations. The built-in network-health agent watches interface and address changes; dedicated NetAlertX API monitoring is not implemented yet and remains a follow-up integration.
 
 Clipboard copy uses the terminal OSC 52 escape sequence. Terminal multiplexers or terminal emulators may disable clipboard access; in that case, the command remains visible on the selected row for manual copying. SERVER.HOOD never executes the generated shell command.
 
