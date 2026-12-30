@@ -1,6 +1,6 @@
-# Dashboard keyboard shortcuts
+# Dashboard keyboard and mouse shortcuts
 
-SERVER.HOOD uses a full-screen terminal interface.
+SERVER.HOOD uses a full-screen terminal interface. A highlighted `[ Q ] QUIT` control is displayed in the bottom-right corner on every page; click it with the left mouse button to exit.
 
 | Key | Action |
 | --- | --- |
@@ -17,6 +17,7 @@ SERVER.HOOD uses a full-screen terminal interface.
 | A | Request an Ollama summary on the Agents page |
 | R | Collect a fresh snapshot |
 | Q | Exit |
+| Left mouse click on `[ Q ] QUIT` | Exit from any dashboard page |
 
 ## Storage page
 
