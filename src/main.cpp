@@ -56,6 +56,16 @@ int main() {
 
         if (event.is_mouse()) {
             const auto& mouse = event.mouse();
+            constexpr int kQuitButtonWidth = 12;
+            if (mouse.button == ftxui::Mouse::Left &&
+                mouse.motion == ftxui::Mouse::Pressed &&
+                mouse.y == screen.dimy() - 2 &&
+                mouse.x >= screen.dimx() - kQuitButtonWidth - 1 &&
+                mouse.x <= screen.dimx() - 2) {
+                screen.Exit();
+                return true;
+            }
+
             if (mouse.button == ftxui::Mouse::Left &&
                 mouse.motion == ftxui::Mouse::Pressed &&
                 mouse.y == 9) {
