@@ -131,12 +131,17 @@ ftxui::Element render_dashboard(
                    color(muted_color()),
                content | flex,
                separator(),
-               text(status_message.empty()
-                        ? "J/K SELECT  C COPY  A AI  R REFRESH  Q QUIT"
-                        : status_message) |
-                   color(status_message.empty()
-                             ? muted_color()
-                             : success_color()),
+               hbox({
+                   text(status_message.empty()
+                            ? "J/K SELECT  C COPY  A AI  R REFRESH"
+                            : status_message) |
+                       color(status_message.empty()
+                                 ? muted_color()
+                                 : success_color()),
+                   filler(),
+                   text(" [ Q ] QUIT ") |
+                       color(critical_color()) | bold | inverted,
+               }),
            }) |
            border | color(panel_border_color());
 }
