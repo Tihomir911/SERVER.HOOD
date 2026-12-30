@@ -2,6 +2,10 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <exception>
+#include <iterator>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace serverhood::agents {
@@ -28,10 +32,35 @@ std::vector<AgentFinding> AgentCoordinator::analyze(
             continue;
         }
 
-        auto agent_findings = agent->analyze(context);
-        findings.insert(findings.end(),
-                        agent_findings.begin(),
-                        agent_findings.end());
+        const std::string agent_name{agent->name()};
+        try {
+            auto agent_findings = agent->analyze(context);
+            findings.insert(findings.end(),
+                            std::make_move_iterator(agent_findings.begin()),
+                            std::make_move_iterator(agent_findings.end()));
+        } catch (const std::exception& exception) {
+            findings.push_back(AgentFinding{
+                .id = "agent.failure." + agent_name,
+                .source = agent_name,
+                .title = "Agent analysis failed",
+                .description = exception.what(),
+                .recommendation =
+                    "Review this agent's implementation; other agents "
+                    "continued running.",
+                .severity = FindingSeverity::warning,
+            });
+        } catch (...) {
+            findings.push_back(AgentFinding{
+                .id = "agent.failure." + agent_name,
+                .source = agent_name,
+                .title = "Agent analysis failed",
+                .description = "The agent raised a non-standard exception.",
+                .recommendation =
+                    "Review this agent's implementation; other agents "
+                    "continued running.",
+                .severity = FindingSeverity::warning,
+            });
+        }
     }
 
     return findings;
