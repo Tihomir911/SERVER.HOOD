@@ -8,6 +8,7 @@ int main() {
     using serverhood::ui::make_ssh_command;
     using serverhood::ui::shell_quote;
 
+    assert(shell_quote("") == "''");
     assert(shell_quote("/mnt/data") == "'/mnt/data'");
     assert(shell_quote("/mnt/user's disk") == "'/mnt/user'\\''s disk'");
     assert(make_cd_command("/mnt/data") == "cd -- '/mnt/data'");
