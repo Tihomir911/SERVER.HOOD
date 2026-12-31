@@ -19,6 +19,9 @@ int main() {
 
     const auto graph = make_sparkline(samples, 4);
     assert(!graph.empty());
+    const auto narrow_graph = make_sparkline(samples, 2);
+    assert(narrow_graph.starts_with("▁"));
+    assert(narrow_graph.ends_with("█"));
     assert(make_sparkline({}, 8) == "—");
     assert(make_sparkline(samples, 0) == "—");
 
