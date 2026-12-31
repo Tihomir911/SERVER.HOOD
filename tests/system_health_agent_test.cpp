@@ -42,5 +42,13 @@ int main() {
     assert(custom_findings[0].severity == FindingSeverity::critical);
     assert(custom_findings[1].severity == FindingSeverity::warning);
 
+    AgentContext threshold_context;
+    threshold_context.system.cpu.usage_percent = 70.0;
+    threshold_context.system.memory.usage_percent = 75.0;
+    const auto threshold_findings = custom_agent.analyze(threshold_context);
+    assert(threshold_findings.size() == 2);
+    assert(threshold_findings[0].severity == FindingSeverity::warning);
+    assert(threshold_findings[1].severity == FindingSeverity::warning);
+
     return 0;
 }

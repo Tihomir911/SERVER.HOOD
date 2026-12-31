@@ -3,6 +3,7 @@
 #include <cassert>
 #include <chrono>
 #include <optional>
+#include <limits>
 
 int main() {
     using serverhood::ui::format_bytes;
@@ -18,5 +19,9 @@ int main() {
     assert(format_rate(std::nullopt) == "--");
     assert(format_duration(std::chrono::seconds{65}) == "00:01:05");
     assert(make_meter(50.0, 4) == "[##--]");
+    assert(format_percent(-12.0) == "0.0%");
+    assert(format_percent(std::numeric_limits<double>::quiet_NaN()) == "n/a");
+    assert(format_percent(std::numeric_limits<double>::infinity()) == "n/a");
+    assert(format_rate(-1.0) == "--");
     return 0;
 }

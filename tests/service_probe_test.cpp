@@ -29,6 +29,12 @@ int main() {
     assert(!timeout_result.healthy);
     assert(timeout_result.error == "Service timeout must be greater than zero");
 
+    invalid_timeout.timeout = std::chrono::milliseconds{-5};
+    const auto negative_timeout_result = probe.probe(invalid_timeout);
+    assert(!negative_timeout_result.reachable);
+    assert(negative_timeout_result.error ==
+           "Service timeout must be greater than zero");
+
     // Service probes must never read local files or use non-HTTP protocols.
     ServiceEndpoint local_file{
         .name = "local-file",

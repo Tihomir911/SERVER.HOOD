@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <chrono>
+#include <limits>
 
 int main() {
     using namespace serverhood::core;
@@ -14,6 +15,8 @@ int main() {
     history.append("cpu", {now + std::chrono::seconds{2}, 30.0});
     history.append("memory", {now, 40.0});
     history.append("", {now, 99.0});
+    history.append("cpu", {now, std::numeric_limits<double>::quiet_NaN()});
+    history.append("cpu", {now, std::numeric_limits<double>::infinity()});
 
     const auto cpu = history.samples("cpu");
     assert(cpu.size() == 2);

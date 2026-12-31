@@ -26,7 +26,8 @@ bool is_virtual_filesystem(const std::string& type) {
         "proc", "sysfs", "devtmpfs", "devpts", "tmpfs", "ramfs",
         "cgroup", "cgroup2", "pstore", "securityfs", "debugfs",
         "tracefs", "configfs", "mqueue", "hugetlbfs", "fusectl",
-        "rpc_pipefs", "autofs", "binfmt_misc", "overlay", "squashfs"
+        "rpc_pipefs", "autofs", "binfmt_misc", "overlay", "squashfs",
+        "nsfs"
     };
     return excluded.contains(type);
 }

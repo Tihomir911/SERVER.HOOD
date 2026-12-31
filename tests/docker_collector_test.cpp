@@ -17,6 +17,11 @@ int main() {
     assert(!invalid_timeout.reachable);
     assert(!invalid_timeout.error.empty());
 
+    const auto negative_timeout = collector.probe(
+        "/var/run/docker.sock", std::chrono::milliseconds{-1});
+    assert(!negative_timeout.reachable);
+    assert(negative_timeout.error == "Docker probe timeout must be positive");
+
     const auto missing_socket = collector.probe(
         "/tmp/serverhood-test-missing-docker.sock");
     assert(!missing_socket.reachable);

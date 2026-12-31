@@ -54,5 +54,14 @@ int main() {
     assert(findings[1].severity == FindingSeverity::warning);
     assert(findings[2].severity == FindingSeverity::warning);
 
+    AgentContext boundary_context;
+    boundary_context.service_probes.push_back({
+        .name = "threshold-example", .url = "http://127.0.0.1/health",
+        .reachable = true, .healthy = true, .http_status = 200,
+        .response_time = std::chrono::milliseconds{1000}, .error = ""});
+    const auto boundary_findings = agent.analyze(boundary_context);
+    assert(boundary_findings.size() == 1);
+    assert(boundary_findings.front().id == "service.slow-response.threshold-example");
+
     return 0;
 }

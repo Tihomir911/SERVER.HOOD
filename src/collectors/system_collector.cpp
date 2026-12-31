@@ -1,6 +1,7 @@
 #include "serverhood/collectors/system_collector.hpp"
 
 #include <fstream>
+#include <initializer_list>
 #include <limits>
 #include <sstream>
 #include <string_view>
@@ -41,7 +42,7 @@ bool read_cpu_counters(std::uint64_t& total, std::uint64_t& idle) {
 
     total = user + nice + system + idle_time + iowait +
             irq + softirq + steal;
-    idle = idle_time + iowait;
+    idle = saturating_add(idle_time, iowait);
     return true;
 }
 
