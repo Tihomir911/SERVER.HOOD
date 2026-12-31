@@ -1,6 +1,7 @@
 #include "serverhood/collectors/system_collector.hpp"
 
 #include <fstream>
+#include <initializer_list>
 #include <limits>
 #include <sstream>
 #include <string_view>
