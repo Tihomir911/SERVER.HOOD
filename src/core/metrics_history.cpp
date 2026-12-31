@@ -1,6 +1,7 @@
 #include "serverhood/core/metrics_history.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace serverhood::core {
@@ -19,7 +20,7 @@ void MetricsHistory::set_capacity(std::size_t capacity) {
 }
 
 void MetricsHistory::append(const std::string& metric, MetricSample sample) {
-    if (metric.empty()) {
+    if (metric.empty() || !std::isfinite(sample.value)) {
         return;
     }
 
