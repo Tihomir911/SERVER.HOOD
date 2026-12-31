@@ -1,5 +1,6 @@
 #include "serverhood/core/config_loader.hpp"
 
+#include <algorithm>
 #include <cassert>
 #include <filesystem>
 #include <fstream>
